@@ -4,6 +4,7 @@ License: GPL-3.0-or-later
 AuthorName: Unfallstudio contributors
 SourceCode: https://github.com/shizo7-blip/unfallstudio
 IssueTracker: https://github.com/shizo7-blip/unfallstudio/issues
+
 Name: Unfallstudio (In Entwicklung)
 Summary: Unfallszenen auf Karten planen und schematisch animieren
 Description: |-
@@ -14,15 +15,18 @@ Description: |-
 
   Eingaben und Ergebnisse prüfen. Keine automatische gutachterliche
   Unfallrekonstruktion. Keine Werbung und keine Telemetrie.
+
 RepoType: git
 Repo: https://github.com/shizo7-blip/unfallstudio.git
+
 Builds:
   - versionName: 4.3-dev
     versionCode: 40300
-    commit: main
+    commit: 177cc81b168496e33a2214d91acba258bcb35a53
     subdir: fdroid
     gradle:
       - yes
+
 AutoUpdateMode: None
 UpdateCheckMode: None
 CurrentVersion: 4.3-dev
