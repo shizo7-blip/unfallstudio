@@ -1,0 +1,32 @@
+'use strict';
+// Presentation only: all original controls and event handlers are retained.
+const uiNode=html=>{const box=document.createElement('div');box.innerHTML=html;return box.firstElementChild};
+const navigation=[['scene','Szene','▧'],['vehicles','Beteiligte','▰'],['properties','Bewegung','⌁'],['lights','Licht','◉'],['project','Projekt','▤']];
+const navHTML=navigation.map(([panel,label,icon])=>`<button data-panel="${panel}" aria-pressed="false"><span>${icon}</span>${label}</button>`).join('');
+$('mobileNav').innerHTML=navHTML;
+const sideTabs=uiNode('<nav id="sideTabs" aria-label="Werkzeuge">'+navHTML+'</nav>');document.querySelector('aside').prepend(sideTabs);
+for(const b of document.querySelectorAll('#mobileNav button,#sideTabs button'))b.onclick=()=>showPanel(b.dataset.panel);
+const lightPanel=uiNode('<section id="lightsPanel" class="panel"><small>BELEUCHTUNG</small><h2 id="lightSelected">Licht steuern</h2><label>Beteiligter<select id="lightVehicle"></select></label><p id="lightEmpty" class="note">Wähle zuerst einen Beteiligten.</p></section>');
+const oldLighting=document.querySelector('.vehicle-lighting'),lighting=uiNode('<div class="vehicle-lighting"></div>');lighting.hidden=oldLighting.hidden;oldLighting.querySelector('summary').remove();while(oldLighting.firstChild)lighting.append(oldLighting.firstChild);oldLighting.remove();lightPanel.append(lighting);$('propertiesPanel').after(lightPanel);
+$('lightVehicle').onchange=()=>{selected=$('lightVehicle').value;chosenPoint=null;routeIndex=0;seek(time)};
+const editor=$('editor'),speed=editor.querySelector('.speed-settings'),model=uiNode('<details class="setting-fold"><summary>Größe, Farbe &amp; Kopplung</summary></details>');
+while(editor.firstChild&&editor.firstChild!==speed)model.append(editor.firstChild);
+const coupling=editor.querySelector('.coupling-settings');if(coupling)model.append(coupling);speed.after(model);
+const motion=editor.querySelector('.motion-settings');if(motion){const fold=uiNode('<details class="setting-fold"><summary>Kurvenform einstellen</summary></details>');motion.before(fold);fold.append(motion)}
+const direct=uiNode('<details class="setting-fold"><summary>Weitere Zeitpunkte &amp; Standphasen</summary></details>');editor.append(direct);for(const id of ['key','removeKey'])direct.append($(id));
+const extras=uiNode('<details class="scene-extra"><summary>Messen &amp; Kollisionen</summary></details>');for(const cls of ['ruler-tools','collision-tools'])extras.append(document.querySelector('.'+cls));document.querySelector('.routebar').append(extras);
+const more=uiNode('<details class="toolbar-menu"><summary>Mehr</summary></details>');for(const id of ['demo','png'])more.append($(id));document.querySelector('.toolbar').append(more);
+const exportBar=document.querySelector('.exportbar'),exportFold=uiNode('<details class="export-fold"><summary>Export &amp; Teilen</summary></details>');exportBar.before(exportFold);exportFold.append(exportBar);
+document.querySelector('.intro h1').textContent='Dein Ablauf. Klar dargestellt.';
+for(const [id,text]of [['vehiclesPanel','BETEILIGTE'],['propertiesPanel','BEWEGUNG'],['projectPanel','PROJEKT']])$(id).querySelector('small').textContent=text;
+$('vehiclesPanel').querySelector('h2').textContent='Wer ist beteiligt?';
+const search=uiNode('<label class="catalog-search">Beteiligte suchen<input id="catalogSearch" type="search" placeholder="Auto, Reh, Kinderwagen …"></label>');$('catalog').before(search);
+$('catalogSearch').oninput=()=>{const q=$('catalogSearch').value.toLocaleLowerCase('de');for(const b of $('catalog').children)b.hidden=!b.textContent.toLocaleLowerCase('de').includes(q)};
+const track=uiNode('<div id="lightRangeTrack" class="light-track" aria-label="Gespeicherte Lichtbereiche"></div>');$('timeline').after(track);
+const trafficEditor=$('trafficEditor'),signalEditor=$('signalEditor'),placement=uiNode('<details class="setting-fold"><summary>Darstellung &amp; Position</summary></details>');
+while(trafficEditor.firstChild&&trafficEditor.firstChild!==signalEditor)placement.append(trafficEditor.firstChild);trafficEditor.prepend(placement);
+const headings=signalEditor.querySelectorAll('h3'),linking=uiNode('<details class="setting-fold"><summary>Verknüpfung &amp; Signalgruppe</summary></details>');
+while(signalEditor.firstChild&&signalEditor.firstChild!==headings[1])linking.append(signalEditor.firstChild);signalEditor.prepend(linking);linking.append($('newController'));
+const settings=uiNode('<details class="setting-fold"><summary>Grundzustand &amp; Übergangszeiten</summary></details>'),parts=[];let part=headings[1].nextSibling;while(part){parts.push(part);if(part===$('saveControllerSettings'))break;part=part.nextSibling}headings[1].after(settings);for(const p of parts)settings.append(p);
+const plan=uiNode('<details class="setting-fold"><summary>Schaltfolge &amp; Planungshinweise</summary></details>'),timeline=$('signalTimeline'),legal=timeline.nextElementSibling;timeline.before(plan);plan.append(timeline);if(legal)plan.append(legal);
+showPanel(mobilePanel);syncTraffic();

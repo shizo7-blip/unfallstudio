@@ -4,11 +4,11 @@ const mobileMedia=matchMedia('(max-width: 900px)');
 let mobilePanel='scene',installationPrompt=null;
 function showPanel(panel){
  mobilePanel=panel;document.body.dataset.mobilePanel=panel;$('undo').textContent=mobileMedia.matches?'↶ Zurück':'↶ Rückgängig';$('redo').textContent=mobileMedia.matches?'↷ Vor':'↷ Wiederholen';
- document.querySelectorAll('#mobileNav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===panel)));
- const aside=document.querySelector('aside');aside.setAttribute('aria-label',panel==='properties'?'Fahrzeug bearbeiten':panel==='vehicles'?'Fahrzeuge auswählen':'Projekt verwalten');
+ document.querySelectorAll('#mobileNav button,#sideTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===panel)));
+ const aside=document.querySelector('aside');aside.setAttribute('aria-label',panel==='lights'?'Beleuchtung bearbeiten':panel==='properties'?'Bewegung bearbeiten':panel==='vehicles'?'Fahrzeuge auswählen':'Projekt verwalten');
  if(mobileMedia.matches&&panel!=='scene'){aside.scrollTop=0;window.scrollTo(0,0)}
 }
-showPanel('scene');document.querySelectorAll('#mobileNav button').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
+showPanel('scene');document.querySelectorAll('#mobileNav button,#sideTabs button').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
 $('catalog').addEventListener('click',e=>{if(e.target.closest('button')&&mobileMedia.matches)showPanel('properties')});
 $('vehicleList').addEventListener('click',e=>{if(e.target.closest('button')&&mobileMedia.matches)showPanel('properties')});
 $('routeEdit').addEventListener('click',()=>{if(routeEditing){endPanMode();showPanel('scene')}});
@@ -16,10 +16,10 @@ $('measureScale').addEventListener('click',()=>{if(measureMode){endPanMode();sho
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installationPrompt=e});
 $('install').onclick=async()=>{if(installationPrompt){const prompt=installationPrompt;installationPrompt=null;await prompt.prompt();await prompt.userChoice}else $('installGuide').showModal()};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;status('Unfallstudio wurde zum Startbildschirm hinzugefügt.')});
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)$('install').hidden=true;
+if(matchMedia('(display-mode: standalone)').matches)$('install').hidden=true;
 // Viewport only changes presentation. Canvas exports always contain the entire scene.
 const stage=c.parentElement,V=UnfallViewport;
-let view={z:1,x:0,y:0,min:1},pan=false,activePointers=new Map(),gesture=null,gestureConsumed=false,preGestureVehicles=null;
+let view={z:1,x:0,y:0,min:1},pan=false,activePointers=new Map(),gesture=null,gestureConsumed=false,preGestureVehicles=null,preGestureRoadObjects=null;
 function bounds(){return {w:stage.clientWidth,h:stage.clientHeight,cw:c.offsetWidth,ch:c.offsetHeight}}
 function paintView(){const {w,h,cw,ch}=bounds();if(!cw||!ch||!w||!h)return;view=V.constrain(view,w,h,cw,ch);c.style.transformOrigin='0 0';c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoomFit').textContent='Einpassen';$('zoomFit').title='Ansicht zurücksetzen';updateMapExit();render()}
 function fitView(){const {w,h,cw,ch}=bounds();if(w&&h&&cw&&ch){view=V.fit(w,h,cw,ch);paintView()}}
@@ -39,6 +39,11 @@ function clearMapGesture(){
  activePointers.clear();gesture=null;gestureConsumed=false;preGestureVehicles=null;drag=null;
 }
 async function leaveMap(){
+ if(typeof collisionPlacement!=='undefined'){collisionPlacement=false;collisionPlaceTools.hidden=true}
+ if(typeof closeMapLegend==='function')closeMapLegend();
+ if(typeof photoPlacement!=='undefined'){photoPlacement=null;photoPlaceTools.hidden=true}
+ if(typeof pointMapEditing!=='undefined'){pointMapEditing=null;pointMapTools.hidden=true}
+ if(touchTake&&typeof discardTake==='function')discardTake('Aufnahme verworfen. Kartenansicht geschlossen.',false);
  clearMapGesture();stage.classList.remove('map-expanded','pan-mode');document.body.classList.remove('map-open');
  rulerActive=false;rulerPoints=[];$('rulerOverlay').hidden=true;$('rulerStart').textContent='Auf Karte messen';pan=false;routeEditing=false;measureMode=false;measurePoints=[];chosenPoint=null;
  $('panView').setAttribute('aria-pressed','false');$('panView').textContent='✋ Verschieben';
@@ -54,10 +59,10 @@ new MutationObserver(updateMapExit).observe(stage,{attributes:true,attributeFilt
 function stop(e){e.preventDefault();e.stopImmediatePropagation()}
 function pinchState(){const p=[...activePointers.values()],a=p[0],b=p[1];return {point:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
 stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('.viewport-tools,.map-exit-control,.map-edit-tools,#rulerOverlay')||recording)return;
+ if(e.target.closest('.viewport-tools,.map-exit-control,.map-edit-tools,.point-map-tools,.photo-place-tools,.collision-place-tools,.map-legend,#rulerOverlay')||recording)return;
  activePointers.set(e.pointerId,localPoint(e));
- if(activePointers.size===1){preGestureVehicles=JSON.stringify(state.vehicles);gestureConsumed=pan;gesture={kind:'pan',point:localPoint(e),view:{...view}};if(pan){stage.setPointerCapture(e.pointerId);stop(e)}}
- else if(activePointers.size===2){if(preGestureVehicles){state.vehicles=JSON.parse(preGestureVehicles);drag=null;chosenPoint=null}gestureConsumed=true;const start=pinchState();gesture={kind:'pinch',...start,view:{...view}};stage.setPointerCapture(e.pointerId);stop(e);sync();render()}
+ if(activePointers.size===1){preGestureVehicles=JSON.stringify(state.vehicles);preGestureRoadObjects=JSON.stringify(state.roadObjects||[]);gestureConsumed=pan;gesture={kind:'pan',point:localPoint(e),view:{...view}};if(pan){stage.setPointerCapture(e.pointerId);stop(e)}}
+ else if(activePointers.size===2){if(preGestureVehicles){state.vehicles=JSON.parse(preGestureVehicles);state.roadObjects=JSON.parse(preGestureRoadObjects||'[]');drag=null;chosenPoint=null}gestureConsumed=true;const start=pinchState();gesture={kind:'pinch',...start,view:{...view}};stage.setPointerCapture(e.pointerId);stop(e);sync();render()}
  else if(gestureConsumed)stop(e);
 },{capture:true});
 stage.addEventListener('pointermove',e=>{

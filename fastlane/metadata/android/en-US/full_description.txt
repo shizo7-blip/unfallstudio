@@ -1,0 +1,1 @@
+Unfallstudio development version. Plan metric vehicle routes and speeds, inspect a driver view, and attach notes and photos. Projects are saved locally as JSON. Optional official building and aerial imagery from Brandenburg. No ads or telemetry. Verify all inputs and results; this is not an automatic forensic reconstruction.

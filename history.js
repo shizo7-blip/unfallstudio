@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
-function clone(scene){const {map,...rest}=scene;return {...JSON.parse(JSON.stringify(rest)),map}}
-function same(a,b){if(a.map!==b.map)return false;const {map:am,...ar}=a,{map:bm,...br}=b;return JSON.stringify(ar)===JSON.stringify(br)}
+function clone(scene){const {map,photoAssets,...rest}=scene;return {...JSON.parse(JSON.stringify(rest)),map,...(photoAssets?{photoAssets}:{})}}
+function same(a,b){if(a.map!==b.map||a.photoAssets!==b.photoAssets)return false;const {map:am,photoAssets:ap,...ar}=a,{map:bm,photoAssets:bp,...br}=b;return JSON.stringify(ar)===JSON.stringify(br)}
 class SceneHistory{
  constructor(limit=80){this.limit=limit;this.entries=[];this.index=-1;this.group=null}
  reset(scene){this.entries=[clone(scene)];this.index=0;this.group=null}

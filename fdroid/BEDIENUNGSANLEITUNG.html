@@ -1,0 +1,488 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unfallstudio – Bedienungsanleitung · In Entwicklung</title><style>body{max-width:960px;margin:auto;padding:20px;font:17px/1.65 system-ui;color:#18343d;background:#f8fbfa}h1,h2,h3{line-height:1.25;color:#105f54}h2{margin-top:2.5em;border-top:1px solid #cbded7;padding-top:1em}a{color:#086a5d}table{border-collapse:collapse;width:100%;display:block;overflow:auto}td,th{border:1px solid #bfd2cb;padding:9px;text-align:left;vertical-align:top}th{background:#dfebe6}li{margin:.45em 0}nav{padding:15px;background:#eaf2ee;border-radius:12px}code{background:#e3ece8;padding:2px 4px}@media print{body{font-size:11pt;background:white}h2{break-after:avoid}table{display:table}nav{display:none}}</style><body><!-- Unfallstudio – IN ENTWICKLUNG. SPDX-License-Identifier: GPL-3.0-or-later --><nav><b>Inhalt – gewünschtes Thema antippen</b><ul>
+  <li><a href="#unfallstudio-bedienungsanleitung">Unfallstudio – Bedienungsanleitung</a>
+  <ul>
+    <li><a href="#1-der-einfache-einstieg">1. Der einfache Einstieg</a>
+    <ul>
+      <li><a href="#kleine-ubung-50-meter-geradeaus">Kleine Übung: 50 Meter geradeaus</a></li>
+    </ul></li>
+    <li><a href="#2-was-die-funf-bereiche-bedeuten">2. Was die fünf Bereiche bedeuten</a></li>
+    <li><a href="#3-kartenbild-laden-und-ansehen">3. Kartenbild laden und ansehen</a></li>
+    <li><a href="#4-kartenmaßstab-richtig-einstellen">4. Kartenmaßstab richtig einstellen</a>
+    <ul>
+      <li><a href="#methode-a-eine-bekannte-strecke-messen">Methode A: Eine bekannte Strecke messen</a></li>
+      <li><a href="#methode-b-zwei-geografische-bezugspunkte">Methode B: Zwei geografische Bezugspunkte</a></li>
+      <li><a href="#methode-c-maßstabsverhaltnis">Methode C: Maßstabsverhältnis</a></li>
+    </ul></li>
+    <li><a href="#5-fahrzeuge-und-andere-beteiligte-hinzufugen">5. Fahrzeuge und andere Beteiligte hinzufügen</a></li>
+    <li><a href="#6-anhanger-koppeln">6. Anhänger koppeln</a></li>
+    <li><a href="#7-einen-fahrweg-zeichnen">7. Einen Fahrweg zeichnen</a></li>
+    <li><a href="#8-gespeicherte-punkte-und-winkel-andern">8. Gespeicherte Punkte und Winkel ändern</a></li>
+    <li><a href="#9-geschwindigkeit-und-zeitfenster">9. Geschwindigkeit und Zeitfenster</a>
+    <ul>
+      <li><a href="#gleichbleibende-geschwindigkeit">Gleichbleibende Geschwindigkeit</a></li>
+      <li><a href="#spater-langsamer-oder-schneller-fahren">Später langsamer oder schneller fahren</a></li>
+      <li><a href="#zeitfenster-ist-nicht-fahrgeschwindigkeit">Zeitfenster ist nicht Fahrgeschwindigkeit</a></li>
+    </ul></li>
+    <li><a href="#10-straßenfuhrung-automatisch-erkennen">10. Straßenführung automatisch erkennen</a></li>
+    <li><a href="#11-bewegung-mit-finger-oder-maus-aufnehmen">11. Bewegung mit Finger oder Maus aufnehmen</a></li>
+    <li><a href="#12-kollisionsort-und-gemeinsame-ankunft">12. Kollisionsort und gemeinsame Ankunft</a></li>
+    <li><a href="#13-brandenburg-gebaude-und-luftbild-passend-auflegen">13. Brandenburg-Gebäude und Luftbild passend auflegen</a>
+    <ul>
+      <li><a href="#einen-bezugspunkt-setzen">Einen Bezugspunkt setzen</a></li>
+      <li><a href="#empfohlen-zwei-bezugspunkte">Empfohlen: Zwei Bezugspunkte</a></li>
+      <li><a href="#daten-laden-und-kontrollieren">Daten laden und kontrollieren</a></li>
+      <li><a href="#gebaude-bearbeiten-und-als-hindernis-nutzen">Gebäude bearbeiten und als Hindernis nutzen</a></li>
+    </ul></li>
+    <li><a href="#14-fahrerperspektive">14. Fahrerperspektive</a></li>
+    <li><a href="#15-fahrzeugakten-aussagen-und-fotos">15. Fahrzeugakten, Aussagen und Fotos</a></li>
+    <li><a href="#16-kartenlegende-nur-anzeigen-was-du-brauchst">16. Kartenlegende: Nur anzeigen, was du brauchst</a></li>
+    <li><a href="#17-messen-verkehrszeichen-und-licht">17. Messen, Verkehrszeichen und Licht</a></li>
+    <li><a href="#18-speichern-wiederoffnen-und-geratewechsel">18. Speichern, Wiederöffnen und Gerätewechsel</a>
+    <ul>
+      <li><a href="#sicher-speichern">Sicher speichern</a></li>
+      <li><a href="#projekt-wieder-offnen">Projekt wieder öffnen</a></li>
+      <li><a href="#auf-einem-anderen-gerat-weiterarbeiten">Auf einem anderen Gerät weiterarbeiten</a></li>
+    </ul></li>
+    <li><a href="#19-bilder-und-animation-exportieren">19. Bilder und Animation exportieren</a></li>
+    <li><a href="#20-haufige-probleme-schnell-losen">20. Häufige Probleme schnell lösen</a></li>
+    <li><a href="#21-vor-dem-weitergeben-eines-projektes">21. Vor dem Weitergeben eines Projektes</a></li>
+  </ul></li>
+</ul>
+</nav><h1 id="unfallstudio-bedienungsanleitung">Unfallstudio – Bedienungsanleitung</h1>
+
+<p><strong>Stand: 4.3-dev · IN ENTWICKLUNG</strong></p>
+
+<p>Unfallstudio zeichnet einen von dir vorgegebenen Unfallablauf nach. Die App ermittelt nicht selbst, wer einen Unfall verursacht hat. Geschwindigkeiten, Maße, Positionen und Zeitangaben müssen von dir geprüft werden. Gebäude und Fahrzeuge sind schematisch dargestellt.</p>
+
+<h2 id="1-der-einfache-einstieg">1. Der einfache Einstieg</h2>
+
+<p>Wenn du die App zum ersten Mal benutzt, arbeite diese Liste von oben nach unten ab:</p>
+
+<ol>
+<li>Öffne unter <strong>Szene</strong> mit <strong>Karte laden</strong> ein Kartenbild des Unfallortes.</li>
+<li>Stelle unter <strong>Projekt</strong> den Kartenmaßstab ein. Am zuverlässigsten ist eine bekannte Strecke in Metern.</li>
+<li>Öffne <strong>Beteiligte</strong> und füge das erste Fahrzeug hinzu.</li>
+<li>Lege dessen Startpunkt und weitere Wegpunkte auf der Karte fest.</li>
+<li>Öffne <strong>Bewegung</strong> und stelle die Geschwindigkeit ein. Bei richtigem Kartenmaßstab kannst du km/h verwenden.</li>
+<li>Füge das zweite Fahrzeug hinzu und lege auch dessen Weg fest.</li>
+<li>Drücke <strong>Abspielen</strong>. Prüfe, ob beide Fahrzeuge zur richtigen Zeit am richtigen Ort sind.</li>
+<li>Wähle unter <strong>Projekt</strong> <strong>Projekt sichern</strong> und speichere die JSON-Datei an einem Ort, den du wiederfindest.</li>
+</ol>
+
+<p>Tipp: Baue zunächst einen einfachen Ablauf mit wenigen Punkten. Ergänze erst danach Fotos, Notizen, Gebäude und weitere Details.</p>
+
+<h3 id="kleine-ubung-50-meter-geradeaus">Kleine Übung: 50 Meter geradeaus</h3>
+
+<p>Nimm eine leere Übungskopie, keine wichtige Unfallakte. Lege auf einer richtig kalibrierten Karte einen geraden Fahrweg von ungefähr 50 Metern an. Wähle am ersten Wegpunkt <strong>36 km/h</strong> und übernimm die Geschwindigkeit mit <strong>Ab hier fortführen</strong>. Stelle das Zeitfenster auf mindestens <strong>6 Sekunden</strong>. Das Fahrzeug braucht für 50 Meter ungefähr <strong>5 Sekunden</strong>, denn 36 km/h sind 10 Meter pro Sekunde. Füge versuchsweise einen weiteren Punkt auf derselben Geraden ein: Die Fahrzeit darf sich dadurch nicht ändern. So erkennst du schnell, ob Maßstab, Strecke und Einheit stimmen.</p>
+
+<p><strong>Antippen</strong> heißt einmal kurz drücken. <strong>Ziehen</strong> heißt den Finger beziehungsweise die linke Maustaste gedrückt halten und bewegen. <strong>Übernehmen</strong> speichert eine Änderung im geöffneten Projekt; <strong>Projekt sichern</strong> erstellt zusätzlich deine eigene Datei.</p>
+
+<h2 id="2-was-die-funf-bereiche-bedeuten">2. Was die fünf Bereiche bedeuten</h2>
+
+<table>
+<thead>
+<tr>
+  <th>Bereich</th>
+  <th>Dafür ist er da</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Szene</td>
+  <td>Karte anschauen, Fahrwege bearbeiten und Ablauf abspielen</td>
+</tr>
+<tr>
+  <td>Beteiligte</td>
+  <td>Fahrzeuge, Personen, Tiere und Anhänger hinzufügen oder auswählen</td>
+</tr>
+<tr>
+  <td>Bewegung</td>
+  <td>Gespeicherte Wegpunkte, Winkel und Geschwindigkeiten bearbeiten</td>
+</tr>
+<tr>
+  <td>Licht</td>
+  <td>Fahrzeugbeleuchtung einstellen</td>
+</tr>
+<tr>
+  <td>Projekt</td>
+  <td>Kartenmaßstab einstellen sowie Projektdateien öffnen und sichern</td>
+</tr>
+</tbody>
+</table>
+
+<p>Auf dem Handy stehen diese Bereiche unten. Auf einem größeren Bildschirm findest du die Werkzeuge seitlich. Wenn ein Fenster die Karte verdeckt, schließe es mit <strong>Schließen</strong> oder <strong>Fertig</strong>.</p>
+
+<h2 id="3-kartenbild-laden-und-ansehen">3. Kartenbild laden und ansehen</h2>
+
+<p><strong>Karte laden</strong> öffnet die Dateiauswahl deines Gerätes. Wähle ein Bild, auf dem der benötigte Straßenausschnitt zu sehen ist. Möglichst eine senkrechte Draufsicht verwenden. Schrägbilder passen nicht zuverlässig zu maßstäblichen Fahrwegen und amtlichen Gebäudegrundrissen.</p>
+
+<p>Die App kann große Bilder verkleinern. Sie arbeitet anschließend mit den Bildpixeln des geladenen Projektbildes. Die Bildgröße deines Handydisplays ist etwas anderes.</p>
+
+<ul>
+<li>Mit <strong>+</strong> und <strong>−</strong> vergrößerst oder verkleinerst du die Ansicht.</li>
+<li><strong>Einpassen</strong> beziehungsweise <strong>Ganze Karte</strong> zeigt den gesamten Ausschnitt.</li>
+<li><strong>Verschieben</strong> bewegt nur die Ansicht. Das Fahrzeug bleibt an seiner gespeicherten Stelle.</li>
+<li>Mit zwei Fingern kannst du die Kartenansicht verschieben und zoomen.</li>
+<li>Die Schaltfläche mit dem Vollbildsymbol öffnet die große Karte.</li>
+</ul>
+
+<p><strong>Achtung beim Austausch der Karte:</strong> Ein anderes Kartenbild ist kein automatischer Ortswechsel. Bestehende Fahrwege werden proportional an die Bildgröße angepasst. Prüfe danach sämtliche Positionen und stelle den Maßstab erneut ein. Sichere vorher eine Kopie des Projektes.</p>
+
+<h2 id="4-kartenmaßstab-richtig-einstellen">4. Kartenmaßstab richtig einstellen</h2>
+
+<p>Der Maßstab sagt der App, wie viele Meter eine Strecke im Kartenbild darstellt. Ohne richtigen Maßstab passen Fahrzeuggrößen, Entfernungen und km/h nicht zusammen.</p>
+
+<h3 id="methode-a-eine-bekannte-strecke-messen">Methode A: Eine bekannte Strecke messen</h3>
+
+<ol>
+<li>Öffne unter <strong>Projekt</strong> die Einstellung für eine bekannte Strecke.</li>
+<li>Trage die tatsächliche Länge dieser Strecke in Metern ein. Beispiel: <code>20</code> für zwanzig Meter.</li>
+<li>Starte die Messung auf der Karte.</li>
+<li>Tippe auf den Anfang und auf das Ende genau dieser Strecke.</li>
+<li>Prüfe die angezeigte Zuordnung.</li>
+</ol>
+
+<p>Verwende eine möglichst lange, eindeutig erkennbare Strecke. Eine tatsächliche Messung vor Ort ist besser als eine grobe Schätzung.</p>
+
+<h3 id="methode-b-zwei-geografische-bezugspunkte">Methode B: Zwei geografische Bezugspunkte</h3>
+
+<p>Diese Methode ist besonders hilfreich, wenn die Projektkarte mit den Brandenburg-Daten übereinstimmen soll. Die genaue Bedienung steht in Abschnitt 13.</p>
+
+<h3 id="methode-c-maßstabsverhaltnis">Methode C: Maßstabsverhältnis</h3>
+
+<p>Ein Verhältnis wie <code>1:3000</code> reicht bei einem beliebig vergrößerten, verkleinerten oder zugeschnittenen Screenshot allein nicht aus. Dazu muss die Bildauflösung stimmen. Wenn du diese nicht sicher kennst, verwende eine bekannte Strecke oder zwei Bezugspunkte.</p>
+
+<p><strong>Merksatz:</strong> Mehr Zoom in der Ansicht verändert den Kartenmaßstab nicht. Ein falscher Kartenmaßstab wird durch Zoomen nicht richtig.</p>
+
+<h2 id="5-fahrzeuge-und-andere-beteiligte-hinzufugen">5. Fahrzeuge und andere Beteiligte hinzufügen</h2>
+
+<ol>
+<li>Öffne <strong>Beteiligte</strong>.</li>
+<li>Wähle einen Fahrzeugtyp aus. Du kannst auch nach einem Typ suchen.</li>
+<li>Wähle das neue Fahrzeug als aktives Fahrzeug aus.</li>
+<li>Stelle unter <strong>Anpassen</strong> Bezeichnung, Farbe und Maße ein.</li>
+<li>Setze den Startpunkt auf der Karte.</li>
+</ol>
+
+<p>Die Größen der Modelle sind Vorgabewerte. Trage für ein konkretes Fahrzeug die tatsächliche Länge und Breite ein. Bei eingestelltem Kartenmaßstab werden Maße in Metern angezeigt. Ohne Maßstab sind es Bildpixel.</p>
+
+<p><strong>Großer Traktor</strong> ist eine eigene, markenneutrale Zeichnung. Ältere Projekte mit dem bisherigen Traktortyp bleiben lesbar. Die Zeichnung enthält kein Herstellerlogo.</p>
+
+<p>Zum Entfernen wähle das betreffende Fahrzeug und dann <strong>Fahrzeug löschen</strong>. Ein Versehen lässt sich mit <strong>Rückgängig</strong> korrigieren.</p>
+
+<h2 id="6-anhanger-koppeln">6. Anhänger koppeln</h2>
+
+<p>Füge zuerst das Zugfahrzeug und danach den Anhänger hinzu. Wähle beim Anhänger das zugehörige Zugfahrzeug als Kopplung aus und prüfe die Deichsellänge sowie die Maße.</p>
+
+<p>Ein gekoppelter Anhänger folgt dem Zugfahrzeug. Er hat deshalb keine unabhängig zu bearbeitende Fahrroute. Willst du ihn getrennt bewegen, löse zuerst die Kopplung. Prüfe enge Kurven anschließend in der Wiedergabe.</p>
+
+<h2 id="7-einen-fahrweg-zeichnen">7. Einen Fahrweg zeichnen</h2>
+
+<ol>
+<li>Wähle das richtige Fahrzeug unter <strong>Aktives Fahrzeug</strong>.</li>
+<li>Drücke <strong>Fahrweg zeichnen</strong>. Bei vorhandenen Punkten heißt die Schaltfläche <strong>Bewegungspunkte bearbeiten</strong>.</li>
+<li>Setze den Startpunkt und danach die weiteren Punkte in Fahrtrichtung.</li>
+<li>Der jeweils letzte Punkt ist das Ziel.</li>
+<li>Beende die Bearbeitung mit <strong>Fahrweg fertig</strong>.</li>
+</ol>
+
+<p>Bei einem bestehenden Fahrweg startet die Bearbeitung im Modus <strong>Punkte verschieben</strong>. Dadurch entstehen beim Antippen nicht versehentlich neue Punkte.</p>
+
+<p>Die Werkzeuge bedeuten:</p>
+
+<ul>
+<li><strong>Punkte verschieben:</strong> Einen vorhandenen nummerierten Punkt ziehen.</li>
+<li><strong>Punkte anhängen:</strong> Den Fahrweg am Ende verlängern.</li>
+<li><strong>Punkt dazwischen einfügen:</strong> Einen weiteren Punkt in einen vorhandenen Abschnitt setzen.</li>
+</ul>
+
+<p>Setze auf Geraden nur wenige Punkte. Für eine Kurve reichen zunächst grobe Orientierungspunkte. Die automatische Straßenführung kann dazwischen einen Vorschlag erzeugen.</p>
+
+<h2 id="8-gespeicherte-punkte-und-winkel-andern">8. Gespeicherte Punkte und Winkel ändern</h2>
+
+<ol>
+<li>Wähle das Fahrzeug aus.</li>
+<li>Öffne <strong>Bewegung</strong> und <strong>Gespeicherte Bewegungspunkte ändern</strong>.</li>
+<li>Wähle den gewünschten <strong>WP</strong> aus. WP bedeutet Wegpunkt.</li>
+<li>Ändere Position oder Winkel und drücke <strong>Punktänderung übernehmen</strong>.</li>
+</ol>
+
+<p>Mit <strong>Punkt auf Karte verschieben</strong> öffnest du die direkte Kartenbearbeitung. Du kannst den ausgewählten Punkt ziehen oder seine neue Position antippen. Mit den Schaltflächen für den vorigen beziehungsweise nächsten WP wechselst du zwischen Punkten.</p>
+
+<p><strong>Automatische Ausrichtung:</strong> Die Fahrzeugfront folgt der Fahrspur.</p>
+
+<p><strong>Manuelle Ausrichtung:</strong> Du bestimmst den Winkel an den Wegpunkten. Das ist zum Beispiel für eine Drehung während oder nach einer Kollision sinnvoll. Die Bewegungslinie und die Fahrzeugausrichtung sind dann getrennte Vorgaben.</p>
+
+<p>Bei Winkeln gilt auf der Bildkarte: 0° zeigt nach rechts, 90° nach unten, 180° nach links und −90° nach oben. Das ist kein geografischer Kompasswinkel.</p>
+
+<p>Eine Änderung gilt für den ausgewählten Punkt. Prüfe danach auch den Übergang zum vorherigen und nächsten Punkt.</p>
+
+<h2 id="9-geschwindigkeit-und-zeitfenster">9. Geschwindigkeit und Zeitfenster</h2>
+
+<p>Mit richtigem Kartenmaßstab wird aus der zurückgelegten Strecke und der vorgegebenen Geschwindigkeit die benötigte Fahrzeit berechnet. Beispiel: Bei 50 km/h legt ein Fahrzeug etwa 13,89 Meter in einer Sekunde zurück.</p>
+
+<h3 id="gleichbleibende-geschwindigkeit">Gleichbleibende Geschwindigkeit</h3>
+
+<ol>
+<li>Wähle den ersten Wegpunkt des Fahrzeugs.</li>
+<li>Trage die Geschwindigkeit ein und übernimm sie.</li>
+<li>Die Vorgabe gilt bis zum nächsten ausdrücklich gesetzten Geschwindigkeitswechsel. Gibt es keinen Wechsel, gilt sie bis zum Ziel.</li>
+</ol>
+
+<p>Unterschiedlich weit auseinanderliegende Punkte bedeuten bei gleicher Geschwindigkeit unterschiedlich lange Fahrzeiten. Du musst die Punkte nicht in gleichen Abständen setzen.</p>
+
+<h3 id="spater-langsamer-oder-schneller-fahren">Später langsamer oder schneller fahren</h3>
+
+<p>Wähle den Punkt, ab dem sich die Geschwindigkeit ändern soll, und speichere dort die neue Vorgabe. Spätere bereits gesetzte Geschwindigkeitswechsel bleiben bestehen.</p>
+
+<p>Mit <strong>Ab hier fortführen</strong> überträgst du die aktuelle Geschwindigkeit auch auf die folgenden Abschnitte und entfernst spätere ausdrückliche Geschwindigkeitswechsel.</p>
+
+<h3 id="zeitfenster-ist-nicht-fahrgeschwindigkeit">Zeitfenster ist nicht Fahrgeschwindigkeit</h3>
+
+<p>Das Zeitfenster begrenzt, wie lange du den Ablauf ansiehst oder exportierst. Ein längeres Zeitfenster macht das Fahrzeug nicht schneller. Endet der Fahrweg erst nach dem Zeitfenster, ist das Ziel bei der Wiedergabe noch nicht erreicht.</p>
+
+<p>Bei einer älteren Projektdatei können Geschwindigkeiten in Bildpixeln pro Sekunde gespeichert sein. Die App bietet eine ausdrückliche Umstellung an. Prüfe die Zahlen danach; die richtige Maßeinheit darf nicht einfach vorausgesetzt werden.</p>
+
+<h2 id="10-straßenfuhrung-automatisch-erkennen">10. Straßenführung automatisch erkennen</h2>
+
+<ol>
+<li>Wähle das Fahrzeug mit dem vorhandenen groben Fahrweg aus.</li>
+<li>Öffne <strong>Straßenführung erkennen</strong>.</li>
+<li>Wähle den gesamten Fahrweg oder einen einzelnen Abschnitt.</li>
+<li>Drücke <strong>Straßenverlauf suchen</strong>.</li>
+<li>Vergleiche den grünen Vorschlag mit der Straße.</li>
+<li>Drücke nur bei passendem Verlauf <strong>Vorschlag übernehmen</strong>.</li>
+</ol>
+
+<p>Orange zeigt den bisherigen Verlauf, Grün den Vorschlag. Die weißen Markierungen sind verbindliche Orientierungspunkte.</p>
+
+<p>Gerade Verbindungen, die auf der erkannten Straße liegen, bleiben gerade. Die App soll auf geraden Abschnitten keinen seitlichen Bogen zur Straßenmitte erzeugen. Echte Kurven werden gesucht, wenn die direkte Verbindung nicht auf der erkannten Straße verläuft.</p>
+
+<p>Bei unpassendem Ergebnis:</p>
+
+<ul>
+<li>Nimm mit <strong>Straßenfarbe selbst wählen</strong> eine Farbprobe auf einer freien Straßenfläche im Vorschaubild.</li>
+<li>Ändere die Farbähnlichkeit oder den Suchbereich vorsichtig.</li>
+<li>Setze an einer Kreuzung einen weiteren groben Richtungspunkt.</li>
+<li>Wähle für eine Fahrt abseits der Straße nur die passenden Straßenabschnitte aus.</li>
+</ul>
+
+<p>Die Erkennung unterscheidet Bildfarben. Sie kennt keine Verkehrsregeln und bestimmt nicht zuverlässig den richtigen Fahrstreifen. Abschnitte ohne sichere Erkennung bleiben unverändert.</p>
+
+<p>Willst du ältere automatisch erzeugte Bögen korrigieren, lasse die Erkennung erneut laufen und übernimm den neuen Vorschlag. Von dir manuell korrigierte Punkte bleiben verbindlich.</p>
+
+<h2 id="11-bewegung-mit-finger-oder-maus-aufnehmen">11. Bewegung mit Finger oder Maus aufnehmen</h2>
+
+<p>Mit <strong>Bewegung aufnehmen</strong> kannst du einen Weg direkt nachfahren. Lege zuerst die Startposition fest. Starte die Aufnahme, warte den angezeigten Countdown ab und bewege das ausgewählte Fahrzeug entlang seines Weges.</p>
+
+<p>Prüfe die Aufnahme vor der Übernahme. Die aufgezeichneten Punkte lassen sich anschließend wie andere Bewegungspunkte bearbeiten. Eine Aufnahme ist keine Messung des tatsächlichen Unfallgeschehens.</p>
+
+<h2 id="12-kollisionsort-und-gemeinsame-ankunft">12. Kollisionsort und gemeinsame Ankunft</h2>
+
+<p>Öffne <strong>Kollisionsort &amp; Startpunkte</strong>. Lege den Kollisionsort auf der Karte und den gewünschten Kollisionszeitpunkt fest. Wähle die beteiligten Fahrzeuge und prüfe ihre Geschwindigkeiten.</p>
+
+<p>Die App kann den Start entlang der vorhandenen Bewegungslinie zurück- oder vorverlegen, damit die Fahrzeuge den festgelegten Bezugspunkt zur gewünschten Zeit erreichen. Dabei können nicht mehr benötigte frühere Punkte entfernt werden. Sichere vorher dein Projekt und prüfe den Vorschlag. <strong>Rückgängig</strong> stellt den vorherigen Stand wieder her.</p>
+
+<p>Ein markierter Punkt allein beweist keinen tatsächlichen Fahrzeugkontakt. Prüfe die Fahrzeugumrisse, Ausrichtungen und den Kartenmaßstab. Liegt der Kollisionsort neben der tatsächlichen Route, muss diese Zuordnung korrigiert werden.</p>
+
+<p><strong>Kollisionen markieren</strong> zeigt Kontakte an. Vorgegebene Positionen und Winkel bleiben dabei grundsätzlich verbindlich. Eine optionale automatische Kollisionsverschiebung ist nur eine schematische Funktion; sie ersetzt keine physikalische Unfallberechnung.</p>
+
+<h2 id="13-brandenburg-gebaude-und-luftbild-passend-auflegen">13. Brandenburg-Gebäude und Luftbild passend auflegen</h2>
+
+<p>Die bisherige Projektkarte ist zunächst nur ein Bild. Damit amtliche Daten an der richtigen Stelle erscheinen, muss die App wissen, welche Stelle im Bild zu welchen geografischen Koordinaten gehört.</p>
+
+<h3 id="einen-bezugspunkt-setzen">Einen Bezugspunkt setzen</h3>
+
+<ol>
+<li>Öffne <strong>Gebäude &amp; Luftbild Brandenburg</strong>.</li>
+<li>Oben siehst du <strong>Deine Projektkarte</strong> mit ihrer Bildgröße.</li>
+<li>Trage Breitengrad und Längengrad eines eindeutig erkennbaren Punktes getrennt ein.</li>
+<li>Drücke <strong>Bezugspunkt A auf großer Karte wählen</strong>.</li>
+<li>Vergrößere die Karte mit +/− oder zwei Fingern. Ziehen verschiebt die Ansicht.</li>
+<li>Tippe genau dieselbe Stelle im Kartenbild an.</li>
+<li>Prüfe das rote Kreuz und drücke <strong>Markierten Bezugspunkt übernehmen</strong>.</li>
+</ol>
+
+<p>Verwende zum Beispiel eine eindeutig erkennbare Gebäudeecke. Bei einem Kartenpin ist dessen untere Spitze die markierte Position, nicht die Mitte des Symbols. Verwende keine sichtbare Dachkante, wenn diese wegen einer Schrägansicht seitlich gegenüber dem Grundriss versetzt ist.</p>
+
+<p>Die X-/Y-Angaben beziehen sich auf die Bildpixel deiner Projektkarte. Du musst sie normalerweise nicht selbst eintippen. Sie sind nicht die Bildschirmkoordinaten deines Handys.</p>
+
+<h3 id="empfohlen-zwei-bezugspunkte">Empfohlen: Zwei Bezugspunkte</h3>
+
+<p>Ein Punkt legt nur die Lage fest. Er bestätigt weder Maßstab noch Drehung.</p>
+
+<ol>
+<li>Öffne <strong>Maßstab &amp; Drehung automatisch aus zwei Punkten</strong>.</li>
+<li>Trage die geografischen Koordinaten des zweiten Punktes B ein.</li>
+<li>Wähle diesen Punkt mit <strong>Bezugspunkt B auf großer Karte wählen</strong> im selben Projektbild aus.</li>
+<li>Prüfe A und B. Sie sollen möglichst weit auseinanderliegen und eindeutig zu erkennen sein.</li>
+<li>Drücke <strong>Maßstab und Drehung aus A und B übernehmen</strong>.</li>
+<li>Prüfe die berechnete Entfernung, Meter pro Bildpixel und Drehung.</li>
+</ol>
+
+<p>Die App verlangt mindestens zehn Meter und vierzig Bildpixel Abstand. Das ist eine Mindestgrenze, keine Genauigkeitsgarantie. Ein dritter gut erkennbarer Punkt hilft dir, die Zuordnung zusätzlich zu kontrollieren. Eine falsche Eingabe kannst du mit <strong>Rückgängig</strong> zurücknehmen.</p>
+
+<h3 id="daten-laden-und-kontrollieren">Daten laden und kontrollieren</h3>
+
+<ol>
+<li>Stelle einen passenden Radius um den Bezugspunkt ein. Beginne mit einem kleinen Ausschnitt.</li>
+<li>Drücke <strong>LoD2-Gebäude laden</strong> und bei Bedarf <strong>Luftbild laden</strong>. Dafür ist Internet nötig.</li>
+<li>Stelle mit der Luftbild-Deckkraft ein, wie stark das neue Luftbild deine bisherige Karte überlagert.</li>
+<li>Prüfe mehrere Gebäudeecken. Stimmen nur A, aber die anderen Gebäude nicht, sind häufig Maßstab, Drehung oder der Bezugspunkt falsch.</li>
+<li>Drücke <strong>Geprüfte Vorschau übernehmen</strong> erst nach dieser Kontrolle.</li>
+</ol>
+
+<p>Gespeicherte amtliche CityGML-, ZIP- oder geeignete GeoJSON-Dateien können ebenfalls importiert werden. Bei sehr großen Datenkacheln verwende einen kleineren Ausschnitt. Ohne geladene Projektkarte gibt es keine passende Hintergrundvorschau; lade zuerst die Karte.</p>
+
+<h3 id="gebaude-bearbeiten-und-als-hindernis-nutzen">Gebäude bearbeiten und als Hindernis nutzen</h3>
+
+<p>Unter <strong>Vorhandene Gebäude einzeln verwalten</strong> wählst du ein Gebäude aus. Es wird in der Vorschau hervorgehoben. Du kannst Bezeichnung, Höhe und die Eigenschaft <strong>Festes Hindernis</strong> ändern oder das Gebäude entfernen.</p>
+
+<p>Die Option <strong>Fahrzeuge an festen Gebäuden stoppen</strong> hält eine gesamte Fahrzeuggruppe vor dem Hindernis an. Die gespeicherten Fahrpunkte bleiben erhalten. Ohne diese Option werden Kontakte nur markiert. Die Kollisionswirkung bleibt auch dann aktiv, wenn du die Gebäudezeichnung in der Legende ausblendest.</p>
+
+<p>Steht ein Fahrzeug schon beim Start in einem Gebäude, prüfe zuerst die Zuordnung und Startposition. Ein durch falsche Georeferenzierung verschobenes Gebäude darf nicht als Beleg für einen Unfallkontakt verwendet werden.</p>
+
+<p>Die Gebäude haben generalisierte Formen. Gelände, Bäume, kleine Dachaufbauten und reale Fassadentexturen sind nicht vollständig modelliert. Höhenkorrekturen sind manuelle Angaben und müssen geprüft werden.</p>
+
+<h2 id="14-fahrerperspektive">14. Fahrerperspektive</h2>
+
+<p>Wähle ein Fahrzeug und öffne <strong>Fahrerperspektive</strong>. Stelle bei Bedarf Augenhöhe, Sichtfeld und Blickrichtung ein. Mit dem Zeitregler kannst du einen bestimmten Moment betrachten; <strong>Abspielen</strong> zeigt die Bewegung.</p>
+
+<p>Aktivierte Gebäude werden räumlich dargestellt und können die Sicht verdecken. Die Fahreransicht verwendet dieselben vorgegebenen Bewegungen wie die Kartenansicht. Fahrzeughöhen und Kameraposition sind schematische Annahmen.</p>
+
+<p>Mit <strong>Standbild speichern</strong> exportierst du das aktuell gezeigte Bild. Die sichtbare Kennzeichnung <strong>IN ENTWICKLUNG</strong> bleibt im Bild enthalten.</p>
+
+<h2 id="15-fahrzeugakten-aussagen-und-fotos">15. Fahrzeugakten, Aussagen und Fotos</h2>
+
+<p>Mit <strong>Fahrzeugakte</strong> kannst du einem Beteiligten Angaben zu Halter, Fahrer, Kennzeichen, Versicherung, Anschriften und Bemerkungen zuordnen. Weitere Felder dienen unter anderem für Aussagen zum Unfallablauf, Widersprüche und Verletzungen.</p>
+
+<p>Trenne festgestellte Tatsachen von Vermutungen. Notiere bei Aussagen, von wem sie stammen und wann sie gemacht wurden. Die App prüft den Wahrheitsgehalt nicht.</p>
+
+<p>Unter <strong>Fotos &amp; Zuordnung</strong> kannst du vorhandene Bilder aus der Galerie oder Dateiauswahl hinzufügen. Fotos, die du vor Ort aufnimmst, können danach darüber importiert werden. Ein Foto kann einem oder mehreren Fahrzeugen zugeordnet werden.</p>
+
+<p>Setze bei Bedarf den Kamerastandort und die Blickrichtung auf der Karte. Sichtkegel und deren Länge sind Zuordnungshilfen; sie berechnen keine tatsächliche optische Sichtbarkeit oder Brennweite. Die Originalfotos werden im Projekt gespeichert. Viele Fotos machen die Projektdatei entsprechend groß.</p>
+
+<h2 id="16-kartenlegende-nur-anzeigen-was-du-brauchst">16. Kartenlegende: Nur anzeigen, was du brauchst</h2>
+
+<p>Öffne <strong>Kartenlegende – Ebenen einblenden</strong>. Aktiviere nur die benötigten Häkchen, zum Beispiel Fahrtwege, Wegpunkte, Fahrzeugbezeichnungen, Gebäude, Luftbild, Kamerastandorte oder Sichtkegel.</p>
+
+<p>Ein ausgeblendetes Element ist nicht gelöscht. Bei Fotos muss zusätzlich das einzelne Foto beziehungsweise die einzelne Kamera aktiviert sein. Ein Kamerastandort muss vorher festgelegt worden sein.</p>
+
+<p><strong>Bewegungspunkte einblenden</strong> macht die Punkte des ausgewählten Fahrzeugs sichtbar. In der Szene steht außerdem, wie viele Punkte gespeichert sind.</p>
+
+<p>Die normale Fahrzeugdarstellung ist maßstäblich. Bei einem großen Kartenausschnitt kann ein Auto sehr klein wirken. Die Legende bietet vergrößerte Fahrzeugsymbole oder eine Positionshilfe. Vergrößerte Symbole sind ausdrücklich nicht maßstäblich.</p>
+
+<h2 id="17-messen-verkehrszeichen-und-licht">17. Messen, Verkehrszeichen und Licht</h2>
+
+<p>Unter <strong>Messen &amp; Kollisionen</strong> kannst du Strecken, Winkel oder einen Kurvenradius betrachten. Meterangaben benötigen den richtigen Kartenmaßstab. Die gewählte Messart bestimmt, wie viele Punkte du setzen musst; beachte den Hinweis im Werkzeug.</p>
+
+<p>Über <strong>Verkehrszeichen &amp; Ampeln</strong> ergänzt du die verfügbaren Straßenobjekte. Prüfe bei Ampeln die zugeordnete Anlage und die Zeitsteuerung. Unter <strong>Licht</strong> stellst du die verfügbare Fahrzeugbeleuchtung ein. Welche Elemente auf der Karte erscheinen, bestimmst du über die Legende.</p>
+
+<h2 id="18-speichern-wiederoffnen-und-geratewechsel">18. Speichern, Wiederöffnen und Gerätewechsel</h2>
+
+<p><strong>Wichtig: Die automatische lokale Sicherung ersetzt deine eigene Projektdatei nicht.</strong> Browserdaten können gelöscht werden. Eine Deinstallation kann lokale Daten entfernen. Ein anderer Browser oder eine andere App-Installation hat nicht automatisch Zugriff auf dasselbe Projekt.</p>
+
+<h3 id="sicher-speichern">Sicher speichern</h3>
+
+<ol>
+<li>Öffne <strong>Projekt</strong> und drücke <strong>Projekt sichern</strong>.</li>
+<li>Auf Android erscheint der Speicherdialog. Wähle Ordner und Dateiname und bestätige das Speichern.</li>
+<li>In der Webansicht wird eine Datei heruntergeladen. Beachte die Meldung und gegebenenfalls den angezeigten Downloadlink.</li>
+<li>Prüfe im Dateimanager, ob die JSON-Datei tatsächlich vorhanden ist.</li>
+<li>Bewahre bei wichtigen Änderungen eine neue Kopie auf, zum Beispiel <code>Unfall-Stand-03.json</code>.</li>
+</ol>
+
+<p>Die Projektdatei enthält Karte, Bewegungen und weitere gespeicherte Projektdaten einschließlich übernommener Fotos und Gebäudedaten. Behandle sie vertraulich.</p>
+
+<h3 id="projekt-wieder-offnen">Projekt wieder öffnen</h3>
+
+<p>Öffne <strong>Projekt öffnen</strong> und wähle die JSON-Datei. Prüfe anschließend das aktive Fahrzeug, die gespeicherte Punktanzahl, Maßstab und Legendeneinstellungen.</p>
+
+<h3 id="auf-einem-anderen-gerat-weiterarbeiten">Auf einem anderen Gerät weiterarbeiten</h3>
+
+<p>Übertrage die gespeicherte JSON-Datei auf das andere Gerät und öffne sie dort. Die App führt keine automatische Synchronisierung über GitHub durch. Der öffentliche App-Quellcode und deine private Unfallprojektdatei sind zwei unterschiedliche Dinge.</p>
+
+<p>Bei einem Wechsel zwischen einer selbst signierten APK und einer F-Droid-Fassung kann wegen unterschiedlicher Signaturen eine Neuinstallation nötig sein. Sichere die Projektdateien vor einem solchen Wechsel.</p>
+
+<h2 id="19-bilder-und-animation-exportieren">19. Bilder und Animation exportieren</h2>
+
+<p>Die Exportwerkzeuge bieten die verfügbaren Ausgabearten wie Standbild, GIF oder Video. Stelle zuerst das Zeitfenster und den gewünschten Zeitpunkt beziehungsweise Ablauf ein. Prüfe anschließend die erzeugte Datei in einer anderen Anzeige-App.</p>
+
+<p>GIF ist für kurze Abläufe gedacht; für längere Szenen verwende den verfügbaren Videoexport. Browser und Android-WebView können sich bei unterstützten Videoformaten unterscheiden. Ein abgebrochener Export ist keine erfolgreich gespeicherte Datei.</p>
+
+<p>Exporte enthalten die sichtbare Kennzeichnung <strong>IN ENTWICKLUNG · Unfallstudio</strong>. Kartenquellen und notwendige Urheberhinweise müssen erhalten bleiben. Eine Animation ist eine Darstellung deiner Eingaben und kein automatisch erstelltes Sachverständigengutachten.</p>
+
+<h2 id="20-haufige-probleme-schnell-losen">20. Häufige Probleme schnell lösen</h2>
+
+<table>
+<thead>
+<tr>
+  <th>Problem</th>
+  <th>Zuerst prüfen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Fahrzeug nicht sichtbar</td>
+  <td>Richtiges aktives Fahrzeug? Ebene Fahrzeuge aktiv? Mit Einpassen ganze Karte zeigen; Positionshilfe oder vergrößerte Symbole testen.</td>
+</tr>
+<tr>
+  <td>Bewegungspunkte scheinbar weg</td>
+  <td>Gespeicherte Punktanzahl ansehen, Fahrzeug auswählen und Bewegungspunkte einblenden oder bearbeiten.</td>
+</tr>
+<tr>
+  <td>Fahrzeug zu klein oder riesig</td>
+  <td>Kartenmaßstab und Fahrzeugmaße prüfen; vergrößerte Symbole von tatsächlichen Umrissen unterscheiden.</td>
+</tr>
+<tr>
+  <td>Geschwindigkeit passt nicht</td>
+  <td>Kartenmaßstab, km/h beziehungsweise Bildpixel/s und spätere Geschwindigkeitswechsel prüfen.</td>
+</tr>
+<tr>
+  <td>Ziel wird nicht erreicht</td>
+  <td>Fahrzeit kann länger sein als das sichtbare Zeitfenster.</td>
+</tr>
+<tr>
+  <td>Fahrzeug fährt auf einer Geraden einen Bogen</td>
+  <td>Straßenführung erneut suchen und Vorschlag übernehmen; manuelle Orientierungspunkte auf derselben Fahrspur prüfen.</td>
+</tr>
+<tr>
+  <td>Gebäude liegen neben der Straße</td>
+  <td>A-/B-Zuordnung, Koordinatenreihenfolge, Maßstab und Drehung prüfen. Senkrechte Draufsicht verwenden.</td>
+</tr>
+<tr>
+  <td>Fahrzeug stoppt unerwartet</td>
+  <td>Gebäudestopp und feste Hindernisse prüfen. Eine ausgeblendete Gebäudezeichnung deaktiviert keine Kollision.</td>
+</tr>
+<tr>
+  <td>Foto oder Kamera nicht sichtbar</td>
+  <td>Zugeordnete Ebene und einzelnes Foto in der Legende aktivieren; Kamerastandort festlegen.</td>
+</tr>
+<tr>
+  <td>Speichern scheint nichts zu tun</td>
+  <td>Android-Speicherdialog abschließen beziehungsweise Browserdownload und Meldung kontrollieren.</td>
+</tr>
+<tr>
+  <td>Nach Neuinstallation ist das Projekt weg</td>
+  <td>Eine zuvor gesicherte JSON-Projektdatei öffnen. Lokale Appdaten sind kein unabhängiges Backup.</td>
+</tr>
+<tr>
+  <td>Eine Änderung war falsch</td>
+  <td>Rückgängig verwenden; gegebenenfalls die letzte gesicherte Projektkopie öffnen.</td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="21-vor-dem-weitergeben-eines-projektes">21. Vor dem Weitergeben eines Projektes</h2>
+
+<ol>
+<li>Eine eigene Sicherungskopie erstellen.</li>
+<li>Kartenmaßstab und Fahrzeugmaße prüfen.</li>
+<li>Ablauf vollständig abspielen, besonders den Kollisionsmoment.</li>
+<li>Manuelle Annahmen und Quellen in den Notizen erläutern.</li>
+<li>Personenbezogene Daten, Aussagen und Fotos kontrollieren. Nur an berechtigte Empfänger weitergeben.</li>
+<li>Die Entwicklungskennzeichnung und die schematischen Grenzen der Darstellung beachten.</li>
+</ol>
+
+<p>Wenn du einen Fehler meldest, notiere App-Version, Gerät, die letzten Arbeitsschritte und die erwartete beziehungsweise tatsächliche Wirkung. Teile eine Projektdatei nur, wenn du die darin enthaltenen Angaben weitergeben darfst.</p>
+</body></html>

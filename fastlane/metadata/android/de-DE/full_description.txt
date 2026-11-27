@@ -1,0 +1,1 @@
+Entwicklungsfassung von Unfallstudio. Eigene Kartenbilder, maßstäbliche Fahrwege und Geschwindigkeiten, Fahrerperspektive, Fahrzeugakten und Fotos. Lokale JSON-Projektdateien. Optionale amtliche Brandenburg-Daten. Keine Werbung oder Telemetrie. Eingaben und Ergebnisse prüfen; keine automatische gutachterliche Unfallberechnung.

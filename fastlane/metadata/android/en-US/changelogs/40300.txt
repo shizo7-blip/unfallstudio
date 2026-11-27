@@ -1,0 +1,1 @@
+Development release. Neutral vehicle drawings, offline step-by-step handbook, visible development watermark, fully buildable Android source.

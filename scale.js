@@ -13,7 +13,7 @@ function fromRatio(text,dpi=96,pixelScale=1){
  return {denominator,dpi,metersPerPixel};
 }
 const defaults={car:[4.5,1.8],wagon_black:[4.667,2.017],suv:[4.8,1.95],van:[6,2.1],truck:[12,2.55],semi:[16.5,2.55],bus:[12,2.55],tractor:[4.5,2.5],tractor_jd6m155:[4.733,2.55],trailer:[6,2.5],motorcycle:[2.2,.8],bicycle:[1.8,.6],pedestrian:[.5,.5],tram:[30,2.4],emergency:[6,2.1],scooter:[1.2,.5],other:[4.5,1.8]};
-function applyVehicles(s){for(const v of s.vehicles){const d=defaults[v.type]||defaults.other;v.lengthMeters??=d[0];v.widthMeters??=d[1];v.drawbarMeters??=.8;if(s.metersPerPixel){v.l=v.lengthMeters/s.metersPerPixel;v.w=v.widthMeters/s.metersPerPixel;v.drawbar=v.drawbarMeters/s.metersPerPixel}}}
+function applyVehicles(s){for(const [type,[label,l,w]]of Object.entries((typeof UnfallActors!=='undefined'?UnfallActors.catalog:{})))defaults[type]=[l,w];for(const v of s.vehicles){const d=defaults[v.type]||defaults.other;v.lengthMeters??=d[0];v.widthMeters??=d[1];v.drawbarMeters??=.8;if(s.metersPerPixel){v.l=v.lengthMeters/s.metersPerPixel;v.w=v.widthMeters/s.metersPerPixel;v.drawbar=v.drawbarMeters/s.metersPerPixel}}}
 function measure(points,mode){
  if(mode==='distance')return {value:points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-points[i].x,p.y-points[i].y),0)};
  if(points.length<3)return null;const [a,b,c]=points,ab=Math.hypot(a.x-b.x,a.y-b.y),bc=Math.hypot(c.x-b.x,c.y-b.y);if(ab<1e-8||bc<1e-8)throw Error('Messpunkte müssen verschieden sein.');
