@@ -11,7 +11,7 @@ function showPanel(panel){
 showPanel('scene');document.querySelectorAll('#mobileNav button,#sideTabs button').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
 $('catalog').addEventListener('click',e=>{if(e.target.closest('button')&&mobileMedia.matches)showPanel('properties')});
 $('vehicleList').addEventListener('click',e=>{if(e.target.closest('button')&&mobileMedia.matches)showPanel('properties')});
-$('routeEdit').addEventListener('click',()=>{if(routeEditing){endPanMode();showPanel('scene')}});
+$('routeEdit').addEventListener('click',()=>{if(routeEditing){endPanMode();showPanel('properties');stage.scrollIntoView({block:'start',behavior:'smooth'})}});
 $('measureScale').addEventListener('click',()=>{if(measureMode){endPanMode();showPanel('scene')}updateMapExit()});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installationPrompt=e});
 $('install').onclick=async()=>{if(installationPrompt){const prompt=installationPrompt;installationPrompt=null;await prompt.prompt();await prompt.userChoice}else $('installGuide').showModal()};
@@ -81,7 +81,7 @@ for(const id of ['video','gif']){const original=$(id).onclick;$(id).onclick=asyn
 
 const openProjectOnChange=$('open').onchange;$('open').onchange=async e=>{const before=state;await openProjectOnChange(e);if(state!==before){showPanel('scene');scheduleFit()}};
 const openMapOnChange=$('map').onchange;$('map').onchange=async e=>{const before=state.map;await openMapOnChange(e);if(state.map!==before){showPanel('scene');scheduleFit()}};
-$('save').addEventListener('click',()=>{if(mobileMedia.matches){showPanel('scene');$('download').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+$('save').addEventListener('click',()=>{if(mobileMedia.matches){showPanel('project');$('download').scrollIntoView({block:'nearest',behavior:'smooth'})}});
 
 function endPanMode(){pan=false;stage.classList.remove('pan-mode');$('panView').setAttribute('aria-pressed','false');$('panView').textContent='✋ Verschieben';updateMapExit()}
 async function openVehicleEditor(){if(!current()||recording)return;await leaveMap();showPanel('properties');if(!mobileMedia.matches)$('propertiesPanel').scrollIntoView({block:'start'})}

@@ -1,6 +1,6 @@
 # Unfallstudio – Bedienungsanleitung
 
-**Stand: 4.3-dev · IN ENTWICKLUNG**
+**Stand: 4.5-dev · IN ENTWICKLUNG**
 
 Unfallstudio zeichnet einen von dir vorgegebenen Unfallablauf nach. Die App ermittelt nicht selbst, wer einen Unfall verursacht hat. Geschwindigkeiten, Maße, Positionen und Zeitangaben müssen von dir geprüft werden. Gebäude und Fahrzeuge sind schematisch dargestellt.
 
@@ -24,6 +24,8 @@ Tipp: Baue zunächst einen einfachen Ablauf mit wenigen Punkten. Ergänze erst d
 Nimm eine leere Übungskopie, keine wichtige Unfallakte. Lege auf einer richtig kalibrierten Karte einen geraden Fahrweg von ungefähr 50 Metern an. Wähle am ersten Wegpunkt **36 km/h** und übernimm die Geschwindigkeit mit **Ab hier fortführen**. Stelle das Zeitfenster auf mindestens **6 Sekunden**. Das Fahrzeug braucht für 50 Meter ungefähr **5 Sekunden**, denn 36 km/h sind 10 Meter pro Sekunde. Füge versuchsweise einen weiteren Punkt auf derselben Geraden ein: Die Fahrzeit darf sich dadurch nicht ändern. So erkennst du schnell, ob Maßstab, Strecke und Einheit stimmen.
 
 **Antippen** heißt einmal kurz drücken. **Ziehen** heißt den Finger beziehungsweise die linke Maustaste gedrückt halten und bewegen. **Übernehmen** speichert eine Änderung im geöffneten Projekt; **Projekt sichern** erstellt zusätzlich deine eigene Datei.
+
+**Neue Anordnung ab 4.5:** Karte, Abspielen und Timeline bleiben in allen Tabs zusammen. Die Timeline steht direkt unter der Karte und steuert überall denselben Szenenzeitpunkt. Im Tab Bewegung folgen darunter auf dem Handy die Fahrweg-, Wegpunkt- und Geschwindigkeitswerkzeuge. Auf dem Computer stehen diese Werkzeuge rechts neben der Karte. Speichern und sämtliche Exporte findest du im Tab Projekt. Zusätzliche Kartenwerkzeuge, Fotos und Dokumentation öffnest du in der Szene über „Karte, Fotos & Dokumentation“.
 
 ## 2. Was die fünf Bereiche bedeuten
 
@@ -157,7 +159,7 @@ Bei einer älteren Projektdatei können Geschwindigkeiten in Bildpixeln pro Seku
 ## 10. Straßenführung automatisch erkennen
 
 1. Wähle das Fahrzeug mit dem vorhandenen groben Fahrweg aus.
-2. Öffne **Straßenführung erkennen**.
+2. Öffne im Tab **Bewegung** **Straßenkurven aus Kartenbild erkennen**.
 3. Wähle den gesamten Fahrweg oder einen einzelnen Abschnitt.
 4. Drücke **Straßenverlauf suchen**.
 5. Vergleiche den grünen Vorschlag mit der Straße.
@@ -186,7 +188,7 @@ Prüfe die Aufnahme vor der Übernahme. Die aufgezeichneten Punkte lassen sich a
 
 ## 12. Kollisionsort und gemeinsame Ankunft
 
-Öffne **Kollisionsort & Startpunkte**. Lege den Kollisionsort auf der Karte und den gewünschten Kollisionszeitpunkt fest. Wähle die beteiligten Fahrzeuge und prüfe ihre Geschwindigkeiten.
+Öffne in der Szene **Karte, Fotos & Dokumentation** und dann **Kollisionsort & Startpunkte**. Lege den Kollisionsort auf der Karte und den gewünschten Kollisionszeitpunkt fest. Wähle die beteiligten Fahrzeuge und prüfe ihre Geschwindigkeiten.
 
 Die App kann den Start entlang der vorhandenen Bewegungslinie zurück- oder vorverlegen, damit die Fahrzeuge den festgelegten Bezugspunkt zur gewünschten Zeit erreichen. Dabei können nicht mehr benötigte frühere Punkte entfernt werden. Sichere vorher dein Projekt und prüfe den Vorschlag. **Rückgängig** stellt den vorherigen Stand wieder her.
 
@@ -305,7 +307,7 @@ Bei einem Wechsel zwischen einer selbst signierten APK und einer F-Droid-Fassung
 
 ## 19. Bilder und Animation exportieren
 
-Die Exportwerkzeuge bieten die verfügbaren Ausgabearten wie Standbild, GIF oder Video. Stelle zuerst das Zeitfenster und den gewünschten Zeitpunkt beziehungsweise Ablauf ein. Prüfe anschließend die erzeugte Datei in einer anderen Anzeige-App.
+Unter **Projekt → Export & Teilen** bieten die Exportwerkzeuge die verfügbaren Ausgabearten wie Standbild, GIF oder Video. Stelle zuerst das Zeitfenster und den gewünschten Zeitpunkt beziehungsweise Ablauf ein. Prüfe anschließend die erzeugte Datei in einer anderen Anzeige-App.
 
 GIF ist für kurze Abläufe gedacht; für längere Szenen verwende den verfügbaren Videoexport. Browser und Android-WebView können sich bei unterstützten Videoformaten unterscheiden. Ein abgebrochener Export ist keine erfolgreich gespeicherte Datei.
 
@@ -338,3 +340,12 @@ Exporte enthalten die sichtbare Kennzeichnung **IN ENTWICKLUNG · Unfallstudio**
 6. Die Entwicklungskennzeichnung und die schematischen Grenzen der Darstellung beachten.
 
 Wenn du einen Fehler meldest, notiere App-Version, Gerät, die letzten Arbeitsschritte und die erwartete beziehungsweise tatsächliche Wirkung. Teile eine Projektdatei nur, wenn du die darin enthaltenen Angaben weitergeben darfst.
+
+
+## Abspieltempo und seitlicher Anstoß (ab 4.8)
+
+Unter der Karte bei „Abspieltempo (auch Export)“ 0,25×, 0,5×, 1×, 2×, 4× oder 8× wählen. Beispiel: Eine Szene von 30 Sekunden benötigt bei 4× ungefähr 7,5 Sekunden. Die Szenenzeit, Geschwindigkeitsvorgaben und Wegpunkte ändern sich dadurch nicht. Video und GIF verwenden das gewählte Tempo; der Dateiname enthält den Faktor. Zum Prüfen in Echtzeit 1× wählen.
+
+Unter „Bewegung“ den Abschnitt „Seitlichen Anstoß darstellen“ öffnen. Als schiebendes Fahrzeug den Traktor, als verschobenes Fahrzeug den Kombi und als Richtung „Nach links auf der Karte“ wählen. „Seitliches Schieben aktivieren“ drücken. Der Kombi wird ab tatsächlichem Kontakt nur in dieser Kartenrichtung verschoben. Seine Ausrichtung und gespeicherten Wegpunkte bleiben bestehen. Mit „Vorgegebenen Fahrweg verwenden“ die abgeleitete Verschiebung ausschalten. Änderungen sind rückgängig machbar.
+
+Diese Funktion zeichnet eine schematische Bewegung, keine sachverständige Kollisionsphysik. Vergrößerte Symbole dürfen nicht als Kontaktumrisse verwendet werden. Deshalb erscheinen Fahrzeuge im Anstoßmodus in tatsächlicher Größe. Mit „Anstoß auf der Karte vergrößern“ den Bereich untersuchen. Erscheint „Kein Kontakt“, berühren sich die tatsächlichen Fahrzeugumrisse im eingestellten Zeitfenster nicht: Maßstab, Fahrzeugabmessungen, Kollisionszeit und Fahrwege prüfen. Eine Symbolüberdeckung allein löst kein Schieben aus.

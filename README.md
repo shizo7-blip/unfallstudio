@@ -1,6 +1,6 @@
 # Unfallstudio – IN ENTWICKLUNG
 
-Version 4.3-dev / Android versionCode 40300. Unfallszenen auf eigenen Kartenbildern planen und schematisch animieren. Lokale Projektdateien, maßstäbliche Fahrwege, Geschwindigkeiten, Fahreransicht, Fotos/Notizen und optional amtliche Brandenburg-Daten. Keine Werbung und keine Telemetrie.
+Version 4.8-dev / Android versionCode 40800. Unfallszenen auf eigenen Kartenbildern planen und schematisch animieren. Lokale Projektdateien, maßstäbliche Fahrwege, Geschwindigkeiten, Fahreransicht, Fotos/Notizen und optional amtliche Brandenburg-Daten. Keine Werbung und keine Telemetrie.
 
 **Entwicklungsfassung:** Eingaben und Ergebnisse prüfen. Keine automatische gutachterliche Unfallrekonstruktion. App und Exporte sind entsprechend gekennzeichnet.
 

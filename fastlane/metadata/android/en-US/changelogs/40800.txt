@@ -1,0 +1,1 @@
+Development version: playback speed 0.25x–8x including exports; explicit schematic lateral push mode; detailed generic estate drawing; automatic curve heading retained after position edits. Projects remain local. No 30-day limit.

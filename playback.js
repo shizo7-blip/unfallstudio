@@ -1,0 +1,2 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+(function(root){'use strict';const rates=[.25,.5,1,2,4,8];function rate(scene){return rates.includes(scene.playbackRate)?scene.playbackRate:1}function elapsed(scene,seconds){return Math.max(0,seconds)*rate(scene)}root.UnfallPlayback={rates,rate,elapsed};if(typeof module!=='undefined')module.exports=root.UnfallPlayback;})(typeof window!=='undefined'?window:globalThis);
