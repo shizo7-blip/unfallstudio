@@ -25,3 +25,17 @@ for(const [name,p] of [['Web',P],['Android',M]]){
  test(name+' energy and momentum grid',()=>{for(const ma of [500,1500,5000])for(const mb of [500,2500,10000])for(const e of [0,.5,1]){let r=p.collision({...base,massA:ma,massB:mb,restitution:e});assert.ok(r.energyAfter<=r.energyBefore+1e-7);eq(ma*r.a.x+mb*r.b.x,ma*50/3.6);if(e===1)eq(r.energyBefore,r.energyAfter)}});
 }
 test('identical web and Android code',()=>assert.equal(fs.readFileSync(path.join(__dirname,'../physics-lab.js'),'utf8'),fs.readFileSync(path.join(__dirname,'../fdroid/app/src/main/assets/www/physics-lab.js'),'utf8')));
+
+const road={speed:50,reaction:1,available:25,mode:'friction',profile:'asphalt-dry',mu:.8,efficiency:100,temperature:20};
+for(const [name,p] of [['Web',P],['Android',M]]){
+ test(name+' friction model',()=>eq(p.braking(road).deceleration,.8*9.80665));
+ test(name+' brake efficiency',()=>eq(p.braking({...road,efficiency:50}).deceleration,.4*9.80665));
+ test(name+' temperature is documented, not a universal multiplier',()=>{let r=p.braking({...road,temperature:-20});eq(r.deceleration,p.braking(road).deceleration);eq(r.road.temperature,-20);assert.equal(p.braking({...road,temperature:''}).road.temperature,null)});
+ test(name+' no friction',()=>{let r=p.braking({...road,mu:0});assert.equal(r.stoppingDistance,Infinity);assert.equal(r.stoppingTime,Infinity);eq(r.residualSpeed,50);assert.equal(r.canStop,false)});
+ test(name+' stationary with no friction',()=>{let r=p.braking({...road,mu:0,speed:0});eq(r.stoppingTime,0);eq(r.stoppingDistance,0);eq(r.residualSpeed,0)});
+ test(name+' manual deceleration remains available',()=>eq(p.braking({...road,mode:'manual',deceleration:5}).deceleration,5));
+ test(name+' ice increases stopping distance',()=>assert.ok(p.braking({...road,profile:'asphalt-ice',mu:.08}).stoppingDistance>p.braking(road).stoppingDistance));
+ test(name+' formula reference',()=>eq(p.braking(road).brakingDistance,(50/3.6)**2/(2*.8*9.80665)));
+ for(const [id,profile] of Object.entries(p.profiles))test(name+' surface '+id,()=>{assert.ok(profile.low<=profile.mu&&profile.mu<=profile.high);const r=p.braking({...road,profile:id,mu:profile.mu});eq(r.deceleration,profile.mu*9.80665);assert.equal(r.road.label,profile.label)});
+ for(const q of [{mu:-1},{mu:1.51},{mu:''},{efficiency:0},{efficiency:101},{temperature:-81},{profile:'constructor'},{profile:'nonexistent'},{mode:'unknown'}])test(name+' invalid road '+JSON.stringify(q),()=>assert.throws(()=>p.braking({...road,...q})));
+}
