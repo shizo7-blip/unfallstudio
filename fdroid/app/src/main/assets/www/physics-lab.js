@@ -31,7 +31,7 @@ const physicsFactory=function physicsFactory(){
     const reactionDistance=v*t,brakingDistance=v*v/(2*d),brakingTime=v/d;
     const available=num(p.available,'Verfügbarer Abstand (m)',0,10000);
     const remaining=Math.max(0,available-reactionDistance);
-    return {reactionDistance,brakingDistance,stoppingDistance:reactionDistance+brakingDistance,stoppingTime:t+brakingTime,residualSpeed:3.6*Math.sqrt(Math.max(0,v*v-2*d*remaining)),canStop:available+1e-9>=reactionDistance+brakingDistance};
+    return {reactionDistance,brakingDistance,stoppingDistance:reactionDistance+brakingDistance,stoppingTime:v===0?0:t+brakingTime,residualSpeed:3.6*Math.sqrt(Math.max(0,v*v-2*d*remaining)),canStop:available+1e-9>=reactionDistance+brakingDistance};
   }
   return Object.freeze({collision,braking});
 };
