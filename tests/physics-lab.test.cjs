@@ -19,7 +19,7 @@ for(const [name,p] of [['Web',P],['Android',M]]){
  test(name+' braking standard',()=>{let r=p.braking(brake);eq(r.reactionDistance,10);eq(r.brakingDistance,10);eq(r.stoppingDistance,20);eq(r.stoppingTime,3);eq(r.residualSpeed,0);assert.ok(r.canStop)});
  test(name+' reaction only',()=>{let r=p.braking({...brake,available:5});eq(r.residualSpeed,36);assert.ok(!r.canStop)});
  test(name+' partial braking',()=>eq(p.braking({...brake,available:15}).residualSpeed,3.6*Math.sqrt(50)));
- test(name+' stationary',()=>{let r=p.braking({...brake,speed:0,available:0});eq(r.stoppingDistance,0);assert.ok(r.canStop)});
+ test(name+' stationary',()=>{let r=p.braking({...brake,speed:0,available:0});eq(r.stoppingDistance,0);eq(r.stoppingTime,0);assert.ok(r.canStop)});
  test(name+' decimal comma',()=>eq(p.braking({...brake,reaction:'1,5'}).reactionDistance,15));
  for(const q of [{deceleration:0},{available:-1}])test(name+' invalid braking '+JSON.stringify(q),()=>assert.throws(()=>p.braking({...brake,...q})));
  test(name+' energy and momentum grid',()=>{for(const ma of [500,1500,5000])for(const mb of [500,2500,10000])for(const e of [0,.5,1]){let r=p.collision({...base,massA:ma,massB:mb,restitution:e});assert.ok(r.energyAfter<=r.energyBefore+1e-7);eq(ma*r.a.x+mb*r.b.x,ma*50/3.6);if(e===1)eq(r.energyBefore,r.energyAfter)}});
