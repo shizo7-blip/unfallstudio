@@ -1,0 +1,5 @@
+# Inverse Unfallrekonstruktion – Entwicklungsmodell
+
+Endpunkte bei Stillstand und Anfahrtrichtungen vorgeben, zwei Massen und effektive Auslaufverzögerungen sowie Suchraum und Mittelpunktabstand beim Stoß als Annahmen setzen. Das Modell durchsucht ein 21×21-Ortsraster, 24 Kontaktnormalen und fünf Stoßzahlen. Die beiden Anfahrgeschwindigkeiten werden aus dem linearen Geschwindigkeitsmodell geschätzt; Endpunktfehler werden durch Vorwärtsrechnung bewertet. Bis zu fünf räumlich getrennte Rastervarianten werden dargestellt. Kein globaler Optimierungs- oder Vollständigkeitsnachweis, keine Wahrscheinlichkeiten. Keine Änderung der Projektdaten. Fahrzeugpositionen am aktuellen Zeitcursor können bei gesetztem Maßstab übernommen werden. X nach rechts, Y nach oben. Anfahrtrichtungen werden manuell gesetzt. Keine Rotation, Fahrzeuggeometrie, Straßenbegrenzung, Mehrfachkontakte oder variable Reibung; keine gutachterliche Aussage. Nicht für Schuldzuweisung verwenden.
+
+Prüfung: `node --test tests/inverse-crash.test.cjs` vom Repository-Stamm. Browser- und Android-WebView-Abnahme sowie Gradle-Build vor Veröffentlichung erforderlich.
