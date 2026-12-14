@@ -21,7 +21,7 @@ if(matchMedia('(display-mode: standalone)').matches)$('install').hidden=true;
 const stage=c.parentElement,V=UnfallViewport;
 let view={z:1,x:0,y:0,min:1},pan=false,activePointers=new Map(),gesture=null,gestureConsumed=false,preGestureVehicles=null,preGestureRoadObjects=null;
 function bounds(){return {w:stage.clientWidth,h:stage.clientHeight,cw:c.offsetWidth,ch:c.offsetHeight}}
-function paintView(){const {w,h,cw,ch}=bounds();if(!cw||!ch||!w||!h)return;view=V.constrain(view,w,h,cw,ch);c.style.transformOrigin='0 0';c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoomFit').textContent='Einpassen';$('zoomFit').title='Ansicht zurücksetzen';updateMapExit();render()}
+function paintView(){const {w,h,cw,ch}=bounds();if(!cw||!ch||!w||!h)return;if(stage.classList.contains('angle-editing')){const z=clamp(view.z,view.min,view.min*8);view={...view,z,x:clamp(view.x,-cw*z+w*.15,w*.85),y:clamp(view.y,-ch*z+h*.10,h*.65)};}else view=V.constrain(view,w,h,cw,ch);c.style.transformOrigin='0 0';c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoomFit').textContent='Einpassen';$('zoomFit').title='Ansicht zurücksetzen';updateMapExit();render()}
 function fitView(){const {w,h,cw,ch}=bounds();if(w&&h&&cw&&ch){view=V.fit(w,h,cw,ch);paintView()}}
 function localPoint(e){const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 function zoomAt(factor){const {w,h}=bounds();view=V.zoom(view,view.z*factor,{x:w/2,y:h/2});paintView()}
