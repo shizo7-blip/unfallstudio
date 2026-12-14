@@ -6,7 +6,7 @@ const panel=document.createElement('div');panel.id='classicMenuDropdown';panel.c
 const buttons=new Map();let active=null,clip=null,projectName='Unfallstudio-Projekt.json',changing=false;
 const hasVehicle=()=>!!current(),hasRoute=()=>hasVehicle()&&!current().parentId;
 const click=id=>()=>{const el=$(id);if(!el||el.disabled){status('Funktion momentan nicht verfügbar. Voraussetzungen prüfen.');return}el.click()};
-function focusField(section,id){return ()=>{showPanel(section);const el=$(id);if(!el)return;for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}}
+function focusField(section,id){return ()=>{showPanel(section);const el=$(id);if(!el)return;for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;el.scrollIntoView({block:'center'});if(!mobileMedia.matches||!el.matches('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable=true]'))el.focus({preventScroll:true});}}
 function routeMode(mode){return ()=>{if(!hasRoute())return;if(!routeEditing)$('routeEdit').click();$('routeTool').value=mode;$('routeTool').dispatchEvent(new Event('change',{bubbles:true}));endPanMode();showPanel('scene');stage.scrollIntoView({block:'center'});status(mode==='move'?'Wegpunkte auf der Karte ziehen.':mode==='insert'?'Auf die Strecke tippen, um einen Punkt einzufügen.':'Nächsten Punkt auf der Karte setzen.');}}
 function deletePoint(){if(routeEditing&&chosenPoint&&!$('deleteWaypoint').disabled){$('deleteWaypoint').click();return}routeMode('move')();status('Wegpunkt auf der Karte auswählen, danach Strecke → Punkt löschen.');}
 function saveProject(as=false){
