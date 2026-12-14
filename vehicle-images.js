@@ -24,8 +24,8 @@ function validate(scene){
  if(total>TOTAL)throw Error('Fahrzeugbilder überschreiten das Projektlimit (12 MB).');
 }
 function decode(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Bildformat kann nicht gelesen werden.'));im.src=src;});}
-async function remember(data){if(cache.has(data))return cache.get(data);const im=await decode(data);if(cache.size>=128)cache.delete(cache.keys().next().value);cache.set(data,im);return im;}
-async function prepare(scene){validate(scene);await Promise.all([...new Set((scene.vehicles||[]).map(v=>v.customImage).filter(Boolean))].map(remember));}
+async function remember(data){if(cache.has(data)){const im=cache.get(data);cache.delete(data);cache.set(data,im);return im;}const im=await decode(data);if(cache.size>=128)cache.delete(cache.keys().next().value);cache.set(data,im);return im;}
+async function prepare(scene){validate(scene);for(const data of new Set((scene.vehicles||[]).map(v=>v.customImage).filter(Boolean)))await remember(data);}
 async function importRaster(file,front='right'){
  if(!file||file.size<4||file.size>15000000)throw Error('Bilddatei muss kleiner als 15 MB sein.');
  const b=new Uint8Array(await file.slice(0,64).arrayBuffer()),type=typeOf(b);
