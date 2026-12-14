@@ -78,7 +78,7 @@ const physicsFactory=function physicsFactory(){
 };
 const mountPhysics=function mountPhysics(P){
   'use strict';
-  const d=document, anchor=d.getElementById('collisionPlanButton');
+  const d=document, anchor=d.getElementById('demo');
   if(!anchor||d.getElementById('physicsLabButton'))return;
   const btn=d.createElement('button');btn.id='physicsLabButton';btn.type='button';btn.textContent='Physik & Bremsweg';anchor.after(btn);
   const dialog=d.createElement('dialog');dialog.id='physicsLabDialog';dialog.className='collision-plan-dialog';
