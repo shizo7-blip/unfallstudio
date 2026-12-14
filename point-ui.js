@@ -41,15 +41,16 @@ const angleMapTools=uiNode('<section id="angleMapTools" class="angle-map-tools" 
 stage.append(angleMapTools);
 let angleEditing=null,angleDirty=false;
 const normalAngle=a=>((a%360)+540)%360-180;
+function anglePoint(){const v=current();return selectedPoint()||(v&&!v.parentId&&v.keys.length===1?{p:v.keys[0],t:v.keys[0].t,unplaced:true}:null);}
 function updateAngleEditor(){
- const v=current(),p=selectedPoint();if(!angleEditing||!v||v.id!==angleEditing||!p)return;
+ const v=current(),p=anglePoint();if(!angleEditing||!v||v.id!==angleEditing||!p)return;
  const m=getMotion(),a=normalAngle((m.basePose||m.pose)(v,p.t).a);
  $('angleSlider').value=String(Math.round(a));$('angleMapValue').textContent=Number(a.toFixed(2))+'°';
- $('angleMapTitle').textContent=v.label+' · WP '+pointNumber;$('anglePrevious').disabled=pointNumber<=1;$('angleNext').disabled=pointNumber>=m.waypoints(v).length;
+ $('angleMapTitle').textContent=v.label+(p.unplaced?' · Startposition':' · WP '+pointNumber);$('anglePrevious').disabled=pointNumber<=1;$('angleNext').disabled=pointNumber>=m.waypoints(v).length;
 }
 function saveAngleGesture(){if(angleDirty){angleDirty=false;persist();}}
 function closeAngleEditor(){saveAngleGesture();angleEditing=null;angleMapTools.hidden=true;stage.classList.remove('angle-editing');}
-function centerAngleVehicle(){if(!angleEditing)return;const v=current(),p=selectedPoint();if(v&&p)centerMapVehicle(v,p.t,angleMapTools);}
+function centerAngleVehicle(){if(!angleEditing)return;const v=current(),p=anglePoint();if(v&&p)centerMapVehicle(v,p.t,angleMapTools);}
 function centerMapVehicle(v,t,tools){
  const {w,h,cw,ch}=bounds();if(!w||!h||!cw||!ch)return;
  const poseNow=pose(v,t),scale=cw/state.w,available=Math.max(80,h-tools.offsetHeight-60);
@@ -59,7 +60,7 @@ function centerMapVehicle(v,t,tools){
 function openAngleEditor(){
  if(recording||!current()||current().parentId)return;
  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
- pointDraft=null;syncPointEditor();const p=selectedPoint();if(!p)return;
+ pointDraft=null;syncPointEditor();const p=anglePoint();if(!p)return;
  clearMapGesture();endPanMode();routeEditing=false;chosenPoint=null;rulerActive=false;measureMode=false;$('rulerOverlay').hidden=true;
  if(!UnfallPhotos.layer(state,'vehicles')){state.layers={...(state.layers||{}),vehicles:true};persist();}
  showPanel('scene');stage.classList.add('map-expanded','angle-editing');document.body.classList.add('map-open');
@@ -68,17 +69,17 @@ function openAngleEditor(){
 }
 function changeAngle(value){
  if(!angleEditing||recording||current()?.id!==angleEditing)return;
- const v=current(),p=selectedPoint();if(!p)return;
+ const v=current(),p=anglePoint();if(!p)return;
  try{
   const a=normalAngle(Number(value)),m=getMotion(),old=normalAngle((m.basePose||m.pose)(v,p.t).a);
   if(!Number.isFinite(a)||Math.abs(UnfallMotion.delta(old,a))<1e-8)return;
-  state=UnfallPointEdit.edit(state,v.id,pointNumber,{x:p.p.x,y:p.p.y,a},validate);
+  if(p.unplaced){const next={...state,vehicles:state.vehicles.map(x=>x.id===v.id?{...x,auto:false,orientationMode:'manual',keys:[{...x.keys[0],a}]}:x)};validate(next);state=next;}else state=UnfallPointEdit.edit(state,v.id,pointNumber,{x:p.p.x,y:p.p.y,a},validate);
   angleDirty=true;pointDraft=null;seek(p.t);$('angleMapValue').textContent=Number(a.toFixed(2))+'°';
  }catch(e){status(e.message);updateAngleEditor();}
 }
 $('angleSlider').oninput=e=>changeAngle(e.target.value);
 $('angleSlider').onchange=()=>{saveAngleGesture();updateAngleEditor();};
-for(const b of angleMapTools.querySelectorAll('[data-angle-step]'))b.onclick=()=>{const v=current(),p=selectedPoint();if(!v||!p)return;const m=getMotion();changeAngle((m.basePose||m.pose)(v,p.t).a+Number(b.dataset.angleStep));saveAngleGesture();updateAngleEditor();};
+for(const b of angleMapTools.querySelectorAll('[data-angle-step]'))b.onclick=()=>{const v=current(),p=anglePoint();if(!v||!p)return;const m=getMotion();changeAngle((m.basePose||m.pose)(v,p.t).a+Number(b.dataset.angleStep));saveAngleGesture();updateAngleEditor();};
 $('angleZero').onclick=()=>{changeAngle(0);saveAngleGesture();updateAngleEditor();};
 for(const [id,d]of [['anglePrevious',-1],['angleNext',1]])$(id).onclick=()=>{saveAngleGesture();const v=current();if(!v)return;pointNumber=clamp(pointNumber+d,1,getMotion().waypoints(v).length);pointDraft=null;const p=selectedPoint();if(p){seek(p.t);updateAngleEditor();centerAngleVehicle();}};
 $('angleDone').onclick=()=>leaveMap();
