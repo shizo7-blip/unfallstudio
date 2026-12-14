@@ -39,6 +39,7 @@ function clearMapGesture(){
  activePointers.clear();gesture=null;gestureConsumed=false;preGestureVehicles=null;drag=null;
 }
 async function leaveMap(){
+ if(typeof closeAngleEditor==='function')closeAngleEditor();
  if(typeof collisionPlacement!=='undefined'){collisionPlacement=false;collisionPlaceTools.hidden=true}
  if(typeof closeMapLegend==='function')closeMapLegend();
  if(typeof photoPlacement!=='undefined'){photoPlacement=null;photoPlaceTools.hidden=true}
@@ -59,7 +60,7 @@ new MutationObserver(updateMapExit).observe(stage,{attributes:true,attributeFilt
 function stop(e){e.preventDefault();e.stopImmediatePropagation()}
 function pinchState(){const p=[...activePointers.values()],a=p[0],b=p[1];return {point:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
 stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('.viewport-tools,.map-exit-control,.map-edit-tools,.point-map-tools,.photo-place-tools,.collision-place-tools,.map-legend,#rulerOverlay')||recording)return;
+ if(e.target.closest('.viewport-tools,.map-exit-control,.map-edit-tools,.point-map-tools,.angle-map-tools,.photo-place-tools,.collision-place-tools,.map-legend,#rulerOverlay')||recording)return;
  activePointers.set(e.pointerId,localPoint(e));
  if(activePointers.size===1){preGestureVehicles=JSON.stringify(state.vehicles);preGestureRoadObjects=JSON.stringify(state.roadObjects||[]);gestureConsumed=pan;gesture={kind:'pan',point:localPoint(e),view:{...view}};if(pan){stage.setPointerCapture(e.pointerId);stop(e)}}
  else if(activePointers.size===2){if(preGestureVehicles){state.vehicles=JSON.parse(preGestureVehicles);state.roadObjects=JSON.parse(preGestureRoadObjects||'[]');drag=null;chosenPoint=null}gestureConsumed=true;const start=pinchState();gesture={kind:'pinch',...start,view:{...view}};stage.setPointerCapture(e.pointerId);stop(e);sync();render()}
