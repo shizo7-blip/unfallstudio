@@ -78,9 +78,9 @@ const physicsFactory=function physicsFactory(){
 };
 const mountPhysics=function mountPhysics(P){
   'use strict';
-  const d=document, anchor=d.getElementById('demo');
+  const d=document, anchor=d.querySelector('.toolbar');
   if(!anchor||d.getElementById('physicsLabButton'))return;
-  const btn=d.createElement('button');btn.id='physicsLabButton';btn.type='button';btn.textContent='Physik & Bremsweg';anchor.after(btn);
+  const btn=d.createElement('button');btn.id='physicsLabButton';btn.type='button';btn.textContent='Physik & Bremsweg';anchor.prepend(btn);
   const dialog=d.createElement('dialog');dialog.id='physicsLabDialog';dialog.className='collision-plan-dialog';
   dialog.innerHTML=`<div class="plan-header"><b>Physik &amp; Bremsweg</b><button type="button" data-close>Schließen</button></div>
   <p class="note">Schematisches Rechenmodell, keine gutachterliche Rekonstruktion. Werte werden manuell eingegeben; Fahrwege bleiben unverändert. Winkel: 0° rechts/Ost, 90° oben/Nord, gegen den Uhrzeigersinn. Kontaktnormale zeigt von A zu B.</p>
