@@ -21,9 +21,9 @@ jobs:
           node-version: '22'
       - name: Node regression tests
         run: node --test tests/*.test.cjs
-      - name: Check mirrored physics assets
+      - name: Check mirrored app assets
         run: |
-          for file in physics-lab.js inverse-crash.js; do
+          for file in physics-lab.js inverse-crash.js app.js classic-menu.js classic-menu.css vehicle-images.js; do
             cmp "$file" "fdroid/app/src/main/assets/www/$file"
           done
       - name: Browser smoke tests (desktop and mobile)

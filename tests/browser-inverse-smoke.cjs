@@ -22,7 +22,9 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    const context=await browser.newContext({viewport});const page=await context.newPage();const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
-   await page.locator('#inverseCrashButton').click({timeout:15000});
+   const menu=async(group,command)=>{await page.locator('#classicMenu [data-menu="'+group+'"]').click();await page.locator('#classicMenuDropdown [data-command="'+command+'"]').click();};
+   assert.equal(await page.locator('#classicMenu > button').count(),9);
+   await menu('analysis','inverse');
    const dialog=page.locator('#inverseCrashDialog');
    assert.ok(await dialog.isVisible(),'inverse dialog must be visible');
    await dialog.locator('[data-search]').click();
@@ -33,6 +35,31 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    await dialog.locator('[data-search]').click();
    assert.match(await dialog.locator('[data-status]').innerText(),/Bereich/);
    await dialog.locator('[data-close]').click();
+   // Raster sources: transparent PNG, JPEG, WebP and a minimal 24-bit BMP.
+   const raster=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=12;c.height=6;const g=c.getContext('2d');g.fillStyle='#ff0000';g.fillRect(0,0,6,6);g.fillStyle='#0000ff';g.fillRect(6,0,6,6);return ['image/png','image/jpeg','image/webp'].map(type=>c.toDataURL(type).split(',')[1]);});
+   const bmp=Buffer.alloc(62);bmp.write('BM');bmp.writeUInt32LE(62,2);bmp.writeUInt32LE(54,10);bmp.writeUInt32LE(40,14);bmp.writeInt32LE(2,18);bmp.writeInt32LE(1,22);bmp.writeUInt16LE(1,26);bmp.writeUInt16LE(24,28);bmp.writeUInt32LE(8,34);bmp.set([0,0,255,255,0,0,0,0],54);
+   const files=[{name:'car.png',mimeType:'image/png',buffer:Buffer.from(raster[0],'base64')},{name:'car.jpg',mimeType:'image/jpeg',buffer:Buffer.from(raster[1],'base64')},{name:'car.webp',mimeType:'image/webp',buffer:Buffer.from(raster[2],'base64')},{name:'car.bmp',mimeType:'image/bmp',buffer:bmp},{name:'car.gif',mimeType:'image/gif',buffer:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}];
+   for(const [i,file] of files.entries()){
+    await menu('vehicle','image');await page.locator('#vehicleImageFile').setInputFiles(file);
+    await page.locator('#vehicleImageTarget').selectOption('new');
+    if(i===0)await page.locator('#vehicleImageFront').selectOption('up');
+    await page.locator('#vehicleImageApply').click();
+    await page.locator('#vehicleImageDialog').waitFor({state:'hidden',timeout:15000});
+    assert.equal(await page.evaluate(()=>state.vehicles.length),i+1);
+   }
+   const imageCheck=await page.evaluate(async()=>{const v=state.vehicles[0],im=await imageLoad(v.customImage);const c=document.createElement('canvas');c.width=120;c.height=100;const g=c.getContext('2d');const ok=UnfallVehicleImages.draw(g,{...v,l:40,w:20},{x:60,y:50,a:90});return {w:im.width,h:im.height,ok,inside:g.getImageData(60,60,1,1).data[3],outside:g.getImageData(75,50,1,1).data[3]};});
+   assert.deepEqual(imageCheck,{w:6,h:12,ok:true,inside:255,outside:0});
+   await menu('vehicle','size');assert.ok(await page.locator('#length').isVisible());
+   await menu('edit','copy');await menu('edit','paste');await page.waitForFunction(()=>state.vehicles.length===6);
+   await menu('edit','undo');await page.waitForFunction(()=>state.vehicles.length===5);
+   await menu('edit','redo');await page.waitForFunction(()=>state.vehicles.length===6);
+   await menu('route','move');assert.equal(await page.evaluate(()=>routeEditing&&routeTool==='move'),true);
+   const snapshot=await page.evaluate(()=>JSON.stringify(state));
+   await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.vehicles.length===6);
+   assert.equal(await page.evaluate(()=>state.vehicles.filter(v=>v.customImage).length),6);
+   page.once('dialog',d=>d.accept());await menu('start','new');await page.waitForFunction(()=>state.vehicles.length===0);
+   await page.locator('#open').setInputFiles({name:'saved.json',mimeType:'application/json',buffer:Buffer.from(snapshot)});
+   await page.waitForFunction(()=>state.vehicles.length===6);assert.ok(await page.evaluate(()=>UnfallVehicleImages.draw(ctx,state.vehicles[0],{x:100,y:100,a:0})));
    assert.deepEqual(errors,[]);
    console.log('Browser smoke passed:',viewport.width+'x'+viewport.height);
    await context.close();
