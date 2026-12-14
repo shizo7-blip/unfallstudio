@@ -68,6 +68,15 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    assert.ok(await page.evaluate(()=>current().keys[0].a>30));
    assert.ok(await page.evaluate(()=>!document.activeElement?.matches('input:not([type=range]):not([type=hidden]),textarea')));
    await press(page.locator('#angleDone'));await page.locator('#angleMapTools').waitFor({state:'hidden'});
+   if(touch){
+    await page.setViewportSize({width:851,height:393});
+    await menu('vehicle','size');await page.locator('#sizeMapTools').waitFor({state:'visible'});
+    await page.waitForFunction(()=>{const p=$('sizeMapTools').getBoundingClientRect(),r=c.getBoundingClientRect(),q=pose(current(),time),x=r.left+q.x*r.width/state.w,y=r.top+q.y*r.height/state.h;return p.right<=innerWidth+1&&p.bottom<=innerHeight+1&&x>=0&&x<p.left&&y>=0&&y<innerHeight;});
+    await press(page.locator('#sizeMapTools [data-size="width"][data-step="1"]'));
+    await press(page.locator('#sizeDone'));await page.locator('#sizeMapTools').waitFor({state:'hidden'});
+    await page.setViewportSize(viewport);
+    console.log('Landscape touch editor passed');
+   }
    console.log('Map-first vehicle editors passed: touch='+touch+'; map visible; independent dimensions; live angle; no editable text focus');
    await menu('edit','copy');await menu('edit','paste');await page.waitForFunction(()=>state.vehicles.length===6);
    await menu('edit','undo');await page.waitForFunction(()=>state.vehicles.length===5);
