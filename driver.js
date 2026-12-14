@@ -22,6 +22,20 @@ function parts(c,v,p){
  else{const b=body(c,v,p);out.push({...b,color:v.color})}
  if(car||tractor){for(const x of [-v.l*.3,v.l*.31])for(const y of [-v.w*.46,v.w*.46]){const tire=tractor?(x<0?1.55:.95):.62;box(x,y,Math.min(v.l*.25,tire/m),v.w*.18,.04,tire,'#202629')}}return out;
 }
+// Schematic lamp faces on the visible front or rear of the 3D model.
+function lampFaces(c,v,q,t){
+ if(typeof UnfallTraffic==='undefined')return [];
+ const {lamps}=UnfallTraffic.lampGeometry(v,t),a=q.a*rad,co=Math.cos(a),si=Math.sin(a),h=(heights[v.type]||1.7)/c.mpp,faces=[];
+ for(const lamp of lamps){
+  const front=lamp.end>0,x=lamp.end*v.l*.501,y=lamp.y,z=h*(front?.40:.36),r=Math.max(v.w*.03,lamp.r),dz=Math.min(h*.10,r);
+  const local=(u,zz)=>({x:q.x+x*co-u*si,y:q.y+x*si+u*co,z:zz});
+  const center=local(y,z);
+  if(lamp.end*((c.x-center.x)*co+(c.y-center.y)*si)<=0)continue;
+  const verts=[local(y-r,z-dz),local(y+r,z-dz),local(y+r,z+dz),local(y-r,z+dz)],points=clip(c,verts);
+  if(points.length>=3)faces.push({points,d:verts.reduce((sum,p)=>sum+view(c,p).d,0)/4,color:lamp.color,shade:0,curved:true,lamp:true});
+ }
+ return faces;
+}
 function draw(g,scene,model,vehicle,t,settings={},mapImage=null,ground=null){
  const W=g.canvas.width,H=g.canvas.height,p=model.pose(vehicle,t),c=camera(scene,vehicle,p,W,H,settings);
  const sky=g.createLinearGradient(0,0,0,H*.5);sky.addColorStop(0,'#8aaec4');sky.addColorStop(1,'#e5eef0');g.fillStyle=sky;g.fillRect(0,0,W,H);g.fillStyle='#8c9d87';g.fillRect(0,c.cy,W,H-c.cy);
@@ -36,6 +50,7 @@ function draw(g,scene,model,vehicle,t,settings={},mapImage=null,ground=null){
 
  for(const v of scene.vehicles){if(v.id===vehicle.id)continue;const q=model.pose(v,t),before=model.pose(v,Math.max(0,t-.025)),after=model.pose(v,Math.min(scene.duration||10,t+.025)),actor=typeof UnfallDriverActors!=='undefined'?UnfallDriverActors.create(v,q,c.mpp,t,Math.hypot(after.x-before.x,after.y-before.y)>1e-5):null,b=actor||body(c,v,q),center=view(c,{...q,z:b.height*.6});
   for(const piece of (actor?actor.pieces:parts(c,v,q)))for(let i=0;i<piece.faces.length;i++){const verts=piece.faces[i].map(j=>piece.vertices[j]),points=clip(c,verts);if(points.length<3)continue;const u=verts[0],a=verts[1],b=verts[2],nx=(a.y-u.y)*(b.z-u.z)-(a.z-u.z)*(b.y-u.y),ny=(a.z-u.z)*(b.x-u.x)-(a.x-u.x)*(b.z-u.z),nz=(a.x-u.x)*(b.y-u.y)-(a.y-u.y)*(b.x-u.x),norm=Math.hypot(nx,ny,nz);if(piece.curved&&norm<1e-10)continue;if(piece.curved&&nx*(c.x-u.x)+ny*(c.y-u.y)+nz*(c.z-u.z)<=0)continue;const light=norm?Math.max(0,(nx*-.3+ny*-.4+nz*.866)/norm):1;faces.push({points,d:verts.reduce((s,p)=>s+view(c,p).d,0)/verts.length,color:piece.color||'#456b69',curved:piece.curved,shade:piece.curved?.35*(1-light):[.16,.30,.05,.23,0][i]})}
+  if(scene.layers?.vehicleLights!==false&&!actor)faces.push(...lampFaces(c,v,q,t));
   const anchor=project(c,{x:q.x,y:q.y,z:b.height+.25/c.mpp});if(anchor&&center.d>c.near&&anchor.x>-100&&anchor.x<W+100&&(!hasBuildings||!UnfallBuildings.occluded(scene,{x:c.x,y:c.y,z:c.z*c.mpp},{x:q.x,y:q.y,z:(b.height+.25/c.mpp)*c.mpp})))labels.push({v,p:anchor,d:center.d});
  }
  faces.sort((a,b)=>b.d-a.d);for(const f of faces){g.beginPath();for(const ring of f.rings||[f.points]){ring.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath()}g.fillStyle=f.color;g.fill('evenodd');g.fillStyle=`rgba(0,0,0,${f.shade})`;g.fill('evenodd');if(!f.curved){g.strokeStyle='#24383f';g.lineWidth=1;g.stroke()}}
@@ -43,5 +58,5 @@ function draw(g,scene,model,vehicle,t,settings={},mapImage=null,ground=null){
  // Dashboard is a schematic frame, not a vehicle-specific interior.
  g.fillStyle='#182b34';g.beginPath();g.moveTo(0,H);g.lineTo(0,H*.985);g.quadraticCurveTo(W*.5,H*.96,W,H*.985);g.lineTo(W,H);g.closePath();g.fill();g.fillStyle='#fff';g.font=Math.max(13,Math.round(W/55))+'px system-ui';g.textAlign='left';g.fillText('SCHEMATISCHE FAHRERANSICHT · '+t.toFixed(2)+' s',16,28);if((hasBuildings&&scene.buildings?.length)||(typeof UnfallBuildings!=='undefined'&&scene.layers?.orthophoto&&scene.buildingOrthophoto)){g.font='11px system-ui';g.strokeStyle='white';g.lineWidth=3;g.strokeText(UnfallBuildings.credit,16,H-18);g.fillStyle='#183541';g.fillText(UnfallBuildings.credit,16,H-18)}return c;
 }
-root.UnfallDriver={scale,camera,view,project,clip,body,draw};if(typeof module!=='undefined')module.exports=root.UnfallDriver;
+root.UnfallDriver={scale,camera,view,project,clip,body,lampFaces,draw};if(typeof module!=='undefined')module.exports=root.UnfallDriver;
 })(typeof window!=='undefined'?window:globalThis);

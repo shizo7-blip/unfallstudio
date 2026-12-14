@@ -16,7 +16,36 @@ const cache=new WeakMap();
 function stages(c){const sig=JSON.stringify(c);let data=cache.get(c);if(!data||data.sig!==sig){data={sig,items:compile(c)};cache.set(c,data)}return data.items}
 function controllerAt(c,t){let p=stages(c)[0];for(const s of stages(c)){if(s.t>t+1e-9)break;p=s}return p}
 function signalAt(o,c,t){const p=controllerAt(c,t);if(p.phase==='off')return 'off';if(p.phase==='flash')return o.kind==='tramSignal'?'F0':(Math.floor(t*2)%2===0?'yellow':'off');if(o.kind==='tramSignal'){if(p.group!=='T')return 'F0';if(p.phase==='yellow')return 'F4';return p.phase==='green'?(o.tramAspect||'F1'):'F0'}return p.group===o.group?p.phase:'red'}
-function lightsAt(v,t){let start=0,e={t:0,beam:'off',indicator:'off',brake:false};for(const k of v.lights||[]){if(k.t>t+1e-9)break;if(k.indicator!==e.indicator)start=k.t;e=k}e={...e};for(const r of v.lightRanges||[])if(t>=r.from&&t<r.until){e[r.channel]=r.value;if(r.channel==='indicator')start=r.from}return {...e,blink:e.indicator!=='off'&&((t-start)% (2/3)+2/3)%(2/3)<1/3}}
+// All light states use scene seconds, never wall-clock time or playback speed.
+function lightsAt(v,t){
+ let e={t:0,beam:'off',indicator:'off',brake:false};const events=[];
+ for(const k of v.lights||[]){if(k.t>t)break;e=k;events.push({t:k.t,kind:1,value:k.indicator});}
+ e={...e};
+ for(const r of v.lightRanges||[]){if(t>=r.from&&t<r.until)e[r.channel]=r.value;
+  if(r.channel==='indicator'){if(r.from<=t)events.push({t:r.from,kind:2,value:r.value});if(r.until<=t)events.push({t:r.until,kind:0});}}
+ // At shared boundaries process all changes together. An unchanged effective
+ // indicator keeps its phase; a newly active indicator starts with light on.
+ events.sort((a,b)=>a.t-b.t||a.kind-b.kind);
+ let base='off',override=null,effective='off',start=0;
+ for(let i=0;i<events.length;){const at=events[i].t;
+  do{const event=events[i++];if(event.kind===0)override=null;else if(event.kind===1)base=event.value;else override=event.value;}while(i<events.length&&events[i].t===at);
+  const next=override??base;if(next!==effective){effective=next;start=at;}
+ }
+ return {...e,indicator:effective,blink:effective!=='off'&&Math.floor(Math.max(0,t-start)*3+1e-8)%2===0};
+}
+function lampGeometry(v,t){
+ if(typeof UnfallActors!=='undefined'&&UnfallActors.isActor(v))return {beam:'off',lamps:[]};
+ const e=lightsAt(v,t),lamps=[],l=v.l,w=v.w;
+ if(![l,w].every(n=>Number.isFinite(n)&&n>0))return {beam:'off',lamps};
+ const single=['bicycle','motorcycle','scooter'].includes(v.type),trailer=v.type==='trailer';
+ const pair=(end,offset,color,kind)=>{for(const side of single?[0]:[-1,1])lamps.push({x:end*l,y:side*w*offset,color,kind,end:Math.sign(end),r:w*.065});};
+ if(e.beam!=='off'&&!trailer)pair(.46,.29,'#fff6c0','head');
+ if(e.beam!=='off'||e.brake)pair(-.46,.29,e.brake?'#ff2537':'#bd283c',e.brake?'brake':'tail');
+ if(e.blink)for(const side of [-1,1])if(e.indicator==='hazard'||e.indicator===(side<0?'left':'right')){
+  for(const end of trailer?[-1]:[-1,1])lamps.push({x:end*l*.44,y:side*w*.44,color:'#ffab00',kind:'indicator',end,r:w*.07});
+ }
+ return {beam:trailer?'off':e.beam,lamps};
+}
 function validate(s){
  const controllers=s.signalControllers||[],objects=s.roadObjects||[];if(!Array.isArray(controllers)||controllers.length>20||!Array.isArray(objects)||objects.length>200)throw Error('Zu viele oder ungültige Verkehrsobjekte.');const ids=new Set();
  for(const c of controllers){if(!c||typeof c.id!=='string'||!c.id||ids.has(c.id)||typeof c.label!=='string'||c.label.length>60||!targets.includes(c.initial)||!Number.isFinite(c.yellow)||c.yellow<3||c.yellow>10||!Number.isFinite(c.clearance)||c.clearance<1||c.clearance>30||!Array.isArray(c.events)||c.events.length>100)throw Error('Ungültiger Ampelplan.');ids.add(c.id);let last=-1;for(const e of c.events){if(!Number.isFinite(e.t)||e.t<0||e.t>120||e.t<=last||!targets.includes(e.target))throw Error('Ungültige Ampelzeitpunkte.');last=e.t}}
@@ -43,11 +72,14 @@ function drawObject(g,o,controllers,t,selected){if(t<o.from||t>o.until)return;g.
  }
  if(selected){g.strokeStyle='#178c74';g.lineWidth=3;g.setLineDash([5,4]);g.strokeRect(-51,-65,102,130)}g.restore();
 }
-function drawLights(g,v,p,t){if(typeof UnfallActors!=='undefined'&&UnfallActors.isActor(v))return;const e=lightsAt(v,t);if(e.beam==='off'&&e.indicator==='off'&&!e.brake)return;g.save();g.translate(p.x,p.y);g.rotate(p.a*Math.PI/180);const l=v.l,w=v.w,r=Math.max(1.2,w*.06);const lamp=(x,y,color)=>{g.fillStyle=color;g.shadowColor=color;g.shadowBlur=r*4;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
- if(e.beam!=='off'){g.fillStyle=e.beam==='high'?'rgba(225,243,255,.24)':'rgba(255,245,190,.22)';g.beginPath();g.moveTo(l*.48,-w*.3);g.lineTo(l*(e.beam==='high'?2.4:1.5),-w*(e.beam==='high'?.7:1));g.lineTo(l*(e.beam==='high'?2.4:1.5),w*(e.beam==='high'?.7:1));g.lineTo(l*.48,w*.3);g.closePath();g.fill();lamp(l*.46,-w*.3,'#fff6c0');lamp(l*.46,w*.3,'#fff6c0')}
- if(e.brake){lamp(-l*.46,-w*.3,'#ff172c');lamp(-l*.46,w*.3,'#ff172c')}
- if(e.blink)for(const side of [-1,1])if(e.indicator==='hazard'||e.indicator===(side<0?'left':'right')){lamp(l*.43,side*w*.45,'#ffab00');lamp(-l*.43,side*w*.45,'#ffab00')}
- g.restore();
+function drawLights(g,v,p,t){
+ const {beam,lamps}=lampGeometry(v,t);if(!lamps.length)return;
+ g.save();try{
+  g.translate(p.x,p.y);g.rotate(p.a*Math.PI/180);
+  const l=v.l,w=v.w;
+  if(beam!=='off'){const high=beam==='high';g.fillStyle=high?'rgba(225,243,255,.30)':'rgba(255,245,190,.25)';g.beginPath();g.moveTo(l*.48,-w*.3);g.lineTo(l*(high?2.4:1.5),-w*(high?.7:1));g.lineTo(l*(high?2.4:1.5),w*(high?.7:1));g.lineTo(l*.48,w*.3);g.closePath();g.fill();}
+  for(const lamp of lamps){g.fillStyle=lamp.color;g.shadowColor=lamp.color;g.shadowBlur=0;g.beginPath();g.arc(lamp.x,lamp.y,lamp.r*1.7,0,Math.PI*2);g.globalAlpha=.25;g.fill();g.globalAlpha=1;g.beginPath();g.arc(lamp.x,lamp.y,lamp.r,0,Math.PI*2);g.fill();}
+ }finally{g.restore();}
 }
-root.UnfallTraffic={signs,compile,controllerAt,signalAt,lightsAt,validate,drawObject,drawLights,targets};if(typeof module!=='undefined')module.exports=root.UnfallTraffic;
+root.UnfallTraffic={signs,compile,controllerAt,signalAt,lightsAt,lampGeometry,validate,drawObject,drawLights,targets};if(typeof module!=='undefined')module.exports=root.UnfallTraffic;
 })(typeof window!=='undefined'?window:globalThis);
