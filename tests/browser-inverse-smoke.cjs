@@ -109,6 +109,32 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    await menu('vehicle','lights-visible');assert.equal(await page.evaluate(()=>UnfallPhotos.layer(state,'vehicleLights')),false);
    await menu('vehicle','lights-visible');assert.equal(await page.evaluate(()=>UnfallPhotos.layer(state,'vehicleLights')),true);
    console.log('Vehicle lights passed: scene-time blink, brake, headlamps, preview/export and independent vehicles');
+   // Reported regression: replace two participants on a calibrated map.
+   page.once('dialog',d=>d.accept());await menu('start','new');await page.waitForFunction(()=>state.vehicles.length===0);
+   await page.evaluate(()=>{state.metersPerPixel=.25;state.layers={vehicles:false,positionMarkers:true,waypoints:true};sync();render();persist();});
+   async function addFromCatalog(index){
+    await menu('vehicle','add');
+    await press(page.locator('#catalog button').nth(index));
+    await page.waitForFunction(()=>{const v=current();return !!v&&mobilePanel==='scene'&&UnfallPhotos.layer(state,'vehicles')&&stage.getBoundingClientRect().bottom>0&&v.l*c.getBoundingClientRect().width/state.w>=40&&v.w*c.getBoundingClientRect().width/state.w>=16;},null,{timeout:10000});
+   }
+   await addFromCatalog(0);await addFromCatalog(1);
+   const oldIds=await page.evaluate(()=>state.vehicles.map(v=>v.id));
+   await menu('vehicle','delete');await page.waitForFunction(()=>state.vehicles.length===1);
+   await page.evaluate(()=>{selected=state.vehicles[0].id;sync();render();});
+   await menu('vehicle','delete');await page.waitForFunction(()=>state.vehicles.length===0);
+   await addFromCatalog(0);await addFromCatalog(1);
+   const check=await page.evaluate(()=>{
+    const v=current(),p=pose(v,time),out=outputCanvas(state.w),g=out.getContext('2d');
+    render(ctx,time,true);render(g,time,false);
+    const x=Math.round(p.x),y=Math.round(p.y);
+    const a=Array.from(ctx.getImageData(x,y,1,1).data),b=Array.from(g.getImageData(x,y,1,1).data);
+    return {ids:state.vehicles.map(v=>v.id),positions:state.vehicles.map(v=>[v.keys[0].x,v.keys[0].y]),scale:state.metersPerPixel,actual:state.vehicles.map(v=>[v.l,v.lengthMeters/.25,v.w,v.widthMeters/.25]),preview:a,export:b,routeStarted:v.routeStarted};
+   });
+   assert.equal(check.ids.length,2);assert.ok(check.ids.every(id=>!oldIds.includes(id)));
+   assert.notDeepEqual(check.positions[0],check.positions[1]);assert.equal(check.scale,.25);
+   assert.ok(check.actual.every(([l,ml,w,mw])=>l===ml&&w===mw));assert.equal(check.routeStarted,false);
+   assert.deepEqual(check.preview,check.export,'route handle must not paint over the body center');
+   console.log('Delete twice / re-add twice: vehicle bodies visible, distinct placeholder positions, scale retained');
    assert.deepEqual(errors,[]);
    console.log('Browser smoke passed:',viewport.width+'x'+viewport.height);
    await context.close();
