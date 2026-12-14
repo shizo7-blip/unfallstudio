@@ -53,7 +53,7 @@ function centerAngleVehicle(){if(!angleEditing)return;const v=current(),p=select
 function centerMapVehicle(v,t,tools){
  const {w,h,cw,ch}=bounds();if(!w||!h||!cw||!ch)return;
  const poseNow=pose(v,t),scale=cw/state.w,available=Math.max(80,h-tools.offsetHeight-60);
- const z=Math.min(view.min*8,Math.max(view.z,Math.min(w*.35,available*.38)/(Math.max(v.l,v.w)*scale)));
+ const z=Math.min(view.min*8,Math.max(view.z,Math.min(w*.40,available*.42)/(Math.max(v.l,v.w)*scale)));
  view={...view,z,x:w/2-poseNow.x*scale*z,y:available*.55-poseNow.y*(ch/state.h)*z};paintView();
 }
 function openAngleEditor(){
