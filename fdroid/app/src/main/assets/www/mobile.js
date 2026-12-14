@@ -9,7 +9,7 @@ function showPanel(panel){
  if(mobileMedia.matches&&panel!=='scene'){aside.scrollTop=0;window.scrollTo(0,0)}
 }
 showPanel('scene');document.querySelectorAll('#mobileNav button,#sideTabs button').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
-$('catalog').addEventListener('click',e=>{if(e.target.closest('button')&&mobileMedia.matches)showPanel('properties')});
+// Catalog selection returns to the map through revealNewVehicle().
 $('vehicleList').addEventListener('click',e=>{if(e.target.closest('button')&&mobileMedia.matches)showPanel('properties')});
 $('routeEdit').addEventListener('click',()=>{if(routeEditing){endPanMode();showPanel('properties');stage.scrollIntoView({block:'start',behavior:'smooth'})}});
 $('measureScale').addEventListener('click',()=>{if(measureMode){endPanMode();showPanel('scene')}updateMapExit()});
@@ -21,9 +21,22 @@ if(matchMedia('(display-mode: standalone)').matches)$('install').hidden=true;
 const stage=c.parentElement,V=UnfallViewport;
 let view={z:1,x:0,y:0,min:1},pan=false,activePointers=new Map(),gesture=null,gestureConsumed=false,preGestureVehicles=null,preGestureRoadObjects=null;
 function bounds(){return {w:stage.clientWidth,h:stage.clientHeight,cw:c.offsetWidth,ch:c.offsetHeight}}
-function paintView(){const {w,h,cw,ch}=bounds();if(!cw||!ch||!w||!h)return;if(stage.classList.contains('angle-editing')){const z=clamp(view.z,view.min,view.min*8);view={...view,z,x:clamp(view.x,-cw*z+w*.15,w*.85),y:clamp(view.y,-ch*z+h*.10,h*.65)};}else view=V.constrain(view,w,h,cw,ch);c.style.transformOrigin='0 0';c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoomFit').textContent='Einpassen';$('zoomFit').title='Ansicht zurücksetzen';updateMapExit();render()}
+function paintView(){const {w,h,cw,ch}=bounds();if(!cw||!ch||!w||!h)return;if(stage.classList.contains('angle-editing')){const z=clamp(view.z,view.min,view.min*V.MAX_ZOOM);view={...view,z,x:clamp(view.x,-cw*z+w*.15,w*.85),y:clamp(view.y,-ch*z+h*.10,h*.65)};}else view=V.constrain(view,w,h,cw,ch);c.style.transformOrigin='0 0';c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoomFit').textContent='Einpassen';$('zoomFit').title='Ansicht zurücksetzen';updateMapExit();render()}
 function fitView(){const {w,h,cw,ch}=bounds();if(w&&h&&cw&&ch){view=V.fit(w,h,cw,ch);paintView()}}
 function localPoint(e){const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+function revealNewVehicle(id){
+ showPanel('scene');stage.scrollIntoView({block:'center'});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const v=current();if(!v||v.id!==id||recording)return;
+  const {w,h,cw,ch}=bounds();if(!w||!h||!cw||!ch)return;
+  const base=V.fit(w,h,cw,ch),p=pose(v,time),k=cw/state.w;
+  // Zoom the whole map, not the vehicle symbol. Preserve the measured scale.
+  const target=Math.max(base.z,view.z,44/(v.l*k),18/(v.w*k)),z=Math.min(base.min*V.MAX_ZOOM,target);
+  view={...base,z,x:w/2-p.x*k*z,y:h*.50-p.y*(ch/state.h)*z};paintView();
+  if(UnfallVisibility.tiny(v,state,c.getBoundingClientRect().width))status('Fahrzeug liegt maßstäblich unter der sichtbaren Bildauflösung. Kartenausschnitt mit höherer Auflösung verwenden.');
+  else status('Fahrzeug sichtbar. Startposition auf der Karte antippen.');
+ }));
+}
 function zoomAt(factor){const {w,h}=bounds();view=V.zoom(view,view.z*factor,{x:w/2,y:h/2});paintView()}
 $('zoomIn').onclick=()=>zoomAt(1.4);$('zoomOut').onclick=()=>zoomAt(1/1.4);$('zoomFit').onclick=fitView;
 $('panView').onclick=()=>{pan=!pan;$('panView').setAttribute('aria-pressed',String(pan));$('panView').textContent=pan?'✓ Verschieben':'✋ Verschieben';stage.classList.toggle('pan-mode',pan);updateMapExit()};

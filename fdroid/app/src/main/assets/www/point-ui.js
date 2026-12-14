@@ -55,7 +55,7 @@ function centerMapVehicle(v,t,tools){
  const {w,h,cw,ch}=bounds();if(!w||!h||!cw||!ch)return;
  const poseNow=pose(v,t),scale=cw/state.w,side=matchMedia('(orientation:landscape) and (max-height:500px)').matches;
  const aw=side?Math.max(80,w-tools.offsetWidth-16):w,ah=side?h:Math.max(80,h-tools.offsetHeight-60);
- const z=Math.min(view.min*8,Math.max(view.z,Math.min(aw*.40,ah*.42)/(Math.max(v.l,v.w)*scale)));
+ const z=Math.min(view.min*V.MAX_ZOOM,Math.max(view.z,Math.min(aw*.40,ah*.42)/(Math.max(v.l,v.w)*scale)));
  view={...view,z,x:aw/2-poseNow.x*scale*z,y:(side?ah*.58:ah*.55)-poseNow.y*(ch/state.h)*z};paintView();
 }
 function openAngleEditor(){
