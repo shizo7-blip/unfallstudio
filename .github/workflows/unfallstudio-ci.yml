@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   web-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +26,13 @@ jobs:
           for file in physics-lab.js inverse-crash.js; do
             cmp "$file" "fdroid/app/src/main/assets/www/$file"
           done
+      - name: Browser smoke tests (desktop and mobile)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/unfallstudio-browser" --no-audit --no-fund --save-exact playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/unfallstudio-browser/node_modules"
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          node tests/browser-inverse-smoke.cjs
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
