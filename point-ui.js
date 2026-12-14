@@ -49,10 +49,10 @@ function updateAngleEditor(){
 }
 function saveAngleGesture(){if(angleDirty){angleDirty=false;persist();}}
 function closeAngleEditor(){saveAngleGesture();angleEditing=null;angleMapTools.hidden=true;stage.classList.remove('angle-editing');}
-function centerAngleVehicle(){
- if(!angleEditing)return;const v=current(),p=selectedPoint();if(!v||!p)return;
+function centerAngleVehicle(){if(!angleEditing)return;const v=current(),p=selectedPoint();if(v&&p)centerMapVehicle(v,p.t,angleMapTools);}
+function centerMapVehicle(v,t,tools){
  const {w,h,cw,ch}=bounds();if(!w||!h||!cw||!ch)return;
- const poseNow=pose(v,p.t),scale=cw/state.w,available=Math.max(80,h-angleMapTools.offsetHeight-60);
+ const poseNow=pose(v,t),scale=cw/state.w,available=Math.max(80,h-tools.offsetHeight-60);
  const z=Math.min(view.min*8,Math.max(view.z,Math.min(w*.35,available*.38)/(Math.max(v.l,v.w)*scale)));
  view={...view,z,x:w/2-poseNow.x*scale*z,y:available*.55-poseNow.y*(ch/state.h)*z};paintView();
 }
@@ -86,3 +86,39 @@ $('openAngleEditor').onclick=openAngleEditor;
 const originalPointSync=syncPointEditor;
 syncPointEditor=function(){originalPointSync();$('openAngleEditor').disabled=$('pointAngle').disabled;$('pointAngleDisplay').textContent=($('pointAngle').value||'0')+'°';};
 syncPointEditor();
+
+const sizeMapTools=uiNode('<section id="sizeMapTools" class="angle-map-tools size-map-tools" hidden aria-label="Fahrzeuggröße bearbeiten"><b id="sizeMapTitle"></b><div class="angle-map-value"><label for="lengthSlider">Länge</label><output id="lengthDisplay" for="lengthSlider"></output></div><div class="size-control"><button type="button" data-size="length" data-step="-1">−</button><input id="lengthSlider" type="range" aria-label="Fahrzeuglänge"><button type="button" data-size="length" data-step="1">+</button></div><div class="angle-map-value"><label for="widthSlider">Breite</label><output id="widthDisplay" for="widthSlider"></output></div><div class="size-control"><button type="button" data-size="width" data-step="-1">−</button><input id="widthSlider" type="range" aria-label="Fahrzeugbreite"><button type="button" data-size="width" data-step="1">+</button></div><button id="sizeDone" type="button" class="primary full">✓ Fertig</button></section>');
+stage.append(sizeMapTools);
+let sizeEditing=null,sizeDirty=false;
+function sizeSpec(axis,v){
+ const metric=!!state.metersPerPixel,value=metric?v[axis+'Meters']:v[axis==='length'?'l':'w'];
+ const min=metric?.1:axis==='length'?12:8,max=metric?60:axis==='length'?500:220,step=metric?.01:1;
+ return {value,min,max,step,unit:metric?' m':' px'};
+}
+function updateSizeEditor(boundsToo=false){
+ const v=current();if(!sizeEditing||v?.id!==sizeEditing)return;
+ $('sizeMapTitle').textContent=v.label+' · Fahrzeuggröße';
+ for(const axis of ['length','width']){const spec=sizeSpec(axis,v),el=$(axis+'Slider');if(boundsToo){el.min=spec.min;el.max=spec.max;el.step=spec.step;}el.value=String(spec.value);$(axis+'Display').textContent=Number(spec.value.toFixed(2)).toLocaleString('de-DE')+spec.unit;}
+}
+function saveSizeGesture(){if(sizeDirty){sizeDirty=false;persist();}}
+function closeSizeEditor(){saveSizeGesture();sizeEditing=null;sizeMapTools.hidden=true;stage.classList.remove('angle-editing');}
+function changeSize(axis,value){
+ const v=current();if(!sizeEditing||recording||v?.id!==sizeEditing)return;
+ const spec=sizeSpec(axis,v),n=Number(value);if(!Number.isFinite(n))return;
+ const valueNext=clamp(Math.round(n/spec.step)*spec.step,spec.min,spec.max);
+ if(Math.abs(valueNext-spec.value)<1e-8)return;
+ if(state.metersPerPixel)v[axis+'Meters']=valueNext;else v[axis==='length'?'l':'w']=valueNext;
+ sizeDirty=true;seek(time);updateSizeEditor();
+}
+function openSizeEditor(){
+ if(recording||!current())return;
+ if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+ clearMapGesture();endPanMode();routeEditing=false;chosenPoint=null;rulerActive=false;measureMode=false;$('rulerOverlay').hidden=true;
+ if(!UnfallPhotos.layer(state,'vehicles')){state.layers={...(state.layers||{}),vehicles:true};persist();}
+ showPanel('scene');stage.classList.add('map-expanded','angle-editing');document.body.classList.add('map-open');
+ sizeEditing=current().id;sizeMapTools.hidden=false;seek(time);updateSizeEditor(true);updateMapExit();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(sizeEditing){fitView();centerMapVehicle(current(),time,sizeMapTools);}}));
+}
+for(const axis of ['length','width']){const el=$(axis+'Slider');el.oninput=()=>changeSize(axis,el.value);el.onchange=()=>{saveSizeGesture();updateSizeEditor();};}
+for(const b of sizeMapTools.querySelectorAll('[data-size]'))b.onclick=()=>{const axis=b.dataset.size,v=current();if(!v)return;const spec=sizeSpec(axis,v);changeSize(axis,spec.value+Number(b.dataset.step)*spec.step);saveSizeGesture();};
+$('sizeDone').onclick=()=>leaveMap();
