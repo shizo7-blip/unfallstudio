@@ -60,6 +60,27 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    page.once('dialog',d=>d.accept());await menu('start','new');await page.waitForFunction(()=>state.vehicles.length===0);
    await page.locator('#open').setInputFiles({name:'saved.json',mimeType:'application/json',buffer:Buffer.from(snapshot)});
    await page.waitForFunction(()=>state.vehicles.length===6);assert.ok(await page.evaluate(()=>UnfallVehicleImages.draw(ctx,state.vehicles[0],{x:100,y:100,a:0})));
+   // Test actual saved light ranges and the common preview/export renderer.
+   await page.evaluate(()=>{state.collisions=false;for(const [i,v]of state.vehicles.entries()){v.keys=[{t:0,x:150+i*160,y:220,a:0}];v.routeStarted=true;v.auto=false;}selected=state.vehicles[0].id;seek(0);});
+   await menu('vehicle','lights');
+   await page.locator('#rangeType').selectOption('indicator:hazard');await page.locator('#rangeFrom').fill('0.5');await page.locator('#rangeUntil').fill('1.5');await page.locator('#saveLightRange').click();
+   await page.locator('#rangeType').selectOption('brake:true');await page.locator('#rangeFrom').fill('0.5');await page.locator('#rangeUntil').fill('1.5');await page.locator('#saveLightRange').click();
+   await page.locator('#rangeType').selectOption('beam:low');await page.locator('#rangeFrom').fill('0.5');await page.locator('#rangeUntil').fill('1.5');await page.locator('#saveLightRange').click();
+   const lightCheck=await page.evaluate(()=>{
+    const v=state.vehicles[0],other=state.vehicles[1],t=.5,model=getMotion(),p=model.pose(v,t),lamps=UnfallTraffic.lampGeometry(v,t).lamps,amber=lamps.find(l=>l.kind==='indicator'),brake=lamps.find(l=>l.kind==='brake'),head=lamps.find(l=>l.kind==='head');
+    const pixel=(g,l)=>Array.from(g.getImageData(Math.round(p.x+l.x),Math.round(p.y+l.y),1,1).data).slice(0,3);
+    const out=outputCanvas(state.w),g=out.getContext('2d');
+    render(ctx,t,true);const preview=pixel(ctx,amber);
+    render(g,t,false);const on=pixel(g,amber),red=pixel(g,brake),white=pixel(g,head);
+    render(g,.85,false);const off=pixel(g,amber);
+    render(g,1.5,false);const after=pixel(g,brake);
+    return {visible:UnfallPhotos.layer(state,'vehicleLights'),count:v.lightRanges.length,other:UnfallTraffic.lampGeometry(other,t).lamps.length,preview,on,red,white,off,after};
+   });
+   assert.equal(lightCheck.visible,true);assert.equal(lightCheck.count,3);assert.equal(lightCheck.other,0);
+   assert.deepEqual(lightCheck.preview,[255,171,0]);assert.deepEqual(lightCheck.on,[255,171,0]);assert.deepEqual(lightCheck.red,[255,37,55]);assert.deepEqual(lightCheck.white,[255,246,192]);assert.notDeepEqual(lightCheck.off,lightCheck.on);assert.notDeepEqual(lightCheck.after,lightCheck.red);
+   await menu('vehicle','lights-visible');assert.equal(await page.evaluate(()=>UnfallPhotos.layer(state,'vehicleLights')),false);
+   await menu('vehicle','lights-visible');assert.equal(await page.evaluate(()=>UnfallPhotos.layer(state,'vehicleLights')),true);
+   console.log('Vehicle lights passed: scene-time blink, brake, headlamps, preview/export and independent vehicles');
    assert.deepEqual(errors,[]);
    console.log('Browser smoke passed:',viewport.width+'x'+viewport.height);
    await context.close();
