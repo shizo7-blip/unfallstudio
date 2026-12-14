@@ -40,6 +40,7 @@ function clearMapGesture(){
 }
 async function leaveMap(){
  if(typeof closeAngleEditor==='function')closeAngleEditor();
+ if(typeof closeSizeEditor==='function')closeSizeEditor();
  if(typeof collisionPlacement!=='undefined'){collisionPlacement=false;collisionPlaceTools.hidden=true}
  if(typeof closeMapLegend==='function')closeMapLegend();
  if(typeof photoPlacement!=='undefined'){photoPlacement=null;photoPlaceTools.hidden=true}
