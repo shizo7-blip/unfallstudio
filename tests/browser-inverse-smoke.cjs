@@ -19,7 +19,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
  try{
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
   for(const viewport of [{width:1280,height:900},{width:393,height:851}]){
-   const context=await browser.newContext({viewport});const page=await context.newPage();const errors=[];
+   const context=await browser.newContext({viewport,hasTouch:viewport.width<500,isMobile:viewport.width<500,deviceScaleFactor:viewport.width<500?2.75:1});const page=await context.newPage();const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
    const menu=async(group,command)=>{await page.locator('#classicMenu [data-menu="'+group+'"]').click();await page.locator('#classicMenuDropdown [data-command="'+command+'"]').click();};
@@ -49,7 +49,35 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    }
    const imageCheck=await page.evaluate(async()=>{const v=state.vehicles[0],im=await imageLoad(v.customImage);const c=document.createElement('canvas');c.width=120;c.height=100;const g=c.getContext('2d');const ok=UnfallVehicleImages.draw(g,{...v,l:40,w:20},{x:60,y:50,a:90});return {w:im.width,h:im.height,ok,inside:g.getImageData(60,60,1,1).data[3],outside:g.getImageData(75,50,1,1).data[3]};});
    assert.deepEqual(imageCheck,{w:6,h:12,ok:true,inside:255,outside:0});
-   await menu('vehicle','size');assert.ok(await page.locator('#length').isVisible());
+   await menu('vehicle','size');await page.locator('#sizeMapTools').waitFor({state:'visible'});
+   const touch=viewport.width<500,press=async locator=>{if(touch)await locator.tap();else await locator.click();};
+   const safe=async panel=>{await page.waitForFunction(id=>{const p=document.getElementById(id).getBoundingClientRect(),r=c.getBoundingClientRect(),v=current(),q=pose(v,time),x=r.left+q.x*r.width/state.w,y=r.top+q.y*r.height/state.h;return p.top>=0&&p.bottom<=innerHeight+1&&x>=0&&x<=innerWidth&&y>=0&&y<p.top&&!(document.activeElement?.matches('input:not([type=range]):not([type=hidden]),textarea'));},panel);};
+   await safe('sizeMapTools');
+   const original=await page.evaluate(()=>[current().l,current().w]);
+   await press(page.locator('#sizeMapTools [data-size="length"][data-step="1"]'));
+   assert.deepEqual(await page.evaluate(()=>[current().l,current().w]),[original[0]+1,original[1]]);
+   await press(page.locator('#sizeMapTools [data-size="width"][data-step="-1"]'));
+   assert.deepEqual(await page.evaluate(()=>[current().l,current().w]),[original[0]+1,original[1]-1]);
+   await press(page.locator('#sizeDone'));await page.locator('#sizeMapTools').waitFor({state:'hidden'});
+   await menu('vehicle','angle');await page.locator('#angleMapTools').waitFor({state:'visible'});await safe('angleMapTools');
+   assert.equal(await page.locator('#pointAngle').getAttribute('type'),'hidden');
+   await press(page.locator('#angleMapTools [data-angle-step="15"]'));
+   assert.equal(await page.evaluate(()=>current().keys[0].a),15);
+   const slider=page.locator('#angleSlider'),box=await slider.boundingBox();
+   if(touch)await page.touchscreen.tap(box.x+box.width*.72,box.y+box.height/2);else await slider.click({position:{x:box.width*.72,y:box.height/2}});
+   assert.ok(await page.evaluate(()=>current().keys[0].a>30));
+   assert.ok(await page.evaluate(()=>!document.activeElement?.matches('input:not([type=range]):not([type=hidden]),textarea')));
+   await press(page.locator('#angleDone'));await page.locator('#angleMapTools').waitFor({state:'hidden'});
+   if(touch){
+    await page.setViewportSize({width:851,height:393});
+    await menu('vehicle','size');await page.locator('#sizeMapTools').waitFor({state:'visible'});
+    await page.waitForFunction(()=>{const p=$('sizeMapTools').getBoundingClientRect(),r=c.getBoundingClientRect(),q=pose(current(),time),x=r.left+q.x*r.width/state.w,y=r.top+q.y*r.height/state.h;return p.right<=innerWidth+1&&p.bottom<=innerHeight+1&&x>=0&&x<p.left&&y>=0&&y<innerHeight;});
+    await press(page.locator('#sizeMapTools [data-size="width"][data-step="1"]'));
+    await press(page.locator('#sizeDone'));await page.locator('#sizeMapTools').waitFor({state:'hidden'});
+    await page.setViewportSize(viewport);
+    console.log('Landscape touch editor passed');
+   }
+   console.log('Map-first vehicle editors passed: touch='+touch+'; map visible; independent dimensions; live angle; no editable text focus');
    await menu('edit','copy');await menu('edit','paste');await page.waitForFunction(()=>state.vehicles.length===6);
    await menu('edit','undo');await page.waitForFunction(()=>state.vehicles.length===5);
    await menu('edit','redo');await page.waitForFunction(()=>state.vehicles.length===6);

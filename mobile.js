@@ -21,7 +21,7 @@ if(matchMedia('(display-mode: standalone)').matches)$('install').hidden=true;
 const stage=c.parentElement,V=UnfallViewport;
 let view={z:1,x:0,y:0,min:1},pan=false,activePointers=new Map(),gesture=null,gestureConsumed=false,preGestureVehicles=null,preGestureRoadObjects=null;
 function bounds(){return {w:stage.clientWidth,h:stage.clientHeight,cw:c.offsetWidth,ch:c.offsetHeight}}
-function paintView(){const {w,h,cw,ch}=bounds();if(!cw||!ch||!w||!h)return;view=V.constrain(view,w,h,cw,ch);c.style.transformOrigin='0 0';c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoomFit').textContent='Einpassen';$('zoomFit').title='Ansicht zurücksetzen';updateMapExit();render()}
+function paintView(){const {w,h,cw,ch}=bounds();if(!cw||!ch||!w||!h)return;if(stage.classList.contains('angle-editing')){const z=clamp(view.z,view.min,view.min*8);view={...view,z,x:clamp(view.x,-cw*z+w*.15,w*.85),y:clamp(view.y,-ch*z+h*.10,h*.65)};}else view=V.constrain(view,w,h,cw,ch);c.style.transformOrigin='0 0';c.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('zoomFit').textContent='Einpassen';$('zoomFit').title='Ansicht zurücksetzen';updateMapExit();render()}
 function fitView(){const {w,h,cw,ch}=bounds();if(w&&h&&cw&&ch){view=V.fit(w,h,cw,ch);paintView()}}
 function localPoint(e){const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 function zoomAt(factor){const {w,h}=bounds();view=V.zoom(view,view.z*factor,{x:w/2,y:h/2});paintView()}
@@ -39,6 +39,8 @@ function clearMapGesture(){
  activePointers.clear();gesture=null;gestureConsumed=false;preGestureVehicles=null;drag=null;
 }
 async function leaveMap(){
+ if(typeof closeAngleEditor==='function')closeAngleEditor();
+ if(typeof closeSizeEditor==='function')closeSizeEditor();
  if(typeof collisionPlacement!=='undefined'){collisionPlacement=false;collisionPlaceTools.hidden=true}
  if(typeof closeMapLegend==='function')closeMapLegend();
  if(typeof photoPlacement!=='undefined'){photoPlacement=null;photoPlaceTools.hidden=true}
@@ -59,7 +61,7 @@ new MutationObserver(updateMapExit).observe(stage,{attributes:true,attributeFilt
 function stop(e){e.preventDefault();e.stopImmediatePropagation()}
 function pinchState(){const p=[...activePointers.values()],a=p[0],b=p[1];return {point:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
 stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('.viewport-tools,.map-exit-control,.map-edit-tools,.point-map-tools,.photo-place-tools,.collision-place-tools,.map-legend,#rulerOverlay')||recording)return;
+ if(e.target.closest('.viewport-tools,.map-exit-control,.map-edit-tools,.point-map-tools,.angle-map-tools,.photo-place-tools,.collision-place-tools,.map-legend,#rulerOverlay')||recording)return;
  activePointers.set(e.pointerId,localPoint(e));
  if(activePointers.size===1){preGestureVehicles=JSON.stringify(state.vehicles);preGestureRoadObjects=JSON.stringify(state.roadObjects||[]);gestureConsumed=pan;gesture={kind:'pan',point:localPoint(e),view:{...view}};if(pan){stage.setPointerCapture(e.pointerId);stop(e)}}
  else if(activePointers.size===2){if(preGestureVehicles){state.vehicles=JSON.parse(preGestureVehicles);state.roadObjects=JSON.parse(preGestureRoadObjects||'[]');drag=null;chosenPoint=null}gestureConsumed=true;const start=pinchState();gesture={kind:'pinch',...start,view:{...view}};stage.setPointerCapture(e.pointerId);stop(e);sync();render()}
