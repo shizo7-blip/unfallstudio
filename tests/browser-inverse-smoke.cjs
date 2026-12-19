@@ -156,6 +156,25 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    assert.ok(check.actual.every(([l,ml,w,mw])=>l===ml&&w===mw));assert.equal(check.routeStarted,false);
    assert.deepEqual(check.preview,check.export,'route handle must not paint over the body center');
    console.log('Delete twice / re-add twice: vehicle bodies visible, distinct placeholder positions, scale retained');
+   // Calibrated 3D scene, collision annotations, rotation, local photo projection and export.
+   await page.evaluate(async()=>{const map=document.createElement('canvas');map.width=300;map.height=200;const g=map.getContext('2d');g.fillStyle='#b8c5bd';g.fillRect(0,0,300,200);g.fillStyle='#657777';g.fillRect(0,60,300,80);const car=(id,x,color,a,end)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color,routeStarted:true,keys:[{t:0,x,y:100,a},{t:2,x:end,y:100,a}]});await load({version:1,duration:2,w:300,h:200,map:map.toDataURL('image/png'),vehicles:[car('A',50,'#1989aa',0,130),car('B',170,'#b44b53',180,130)],metersPerPixel:.1,collisions:true});persist();});
+   await menu('analysis','end-3d');const crash=page.locator('#crashSceneDialog');await crash.waitFor({state:'visible'});
+   assert.equal(await page.locator('#crashSceneTime').inputValue(),'2');assert.match(await page.locator('#crashSceneHits').innerText(),/A · Front.*B · Front/);
+   await page.waitForFunction(()=>{const g=$('crashSceneCanvas').getContext('2d');return g.getImageData(5,5,1,1).data[3]===255;});
+   const firstView=await page.locator('#crashSceneCanvas').evaluate(el=>el.toDataURL());
+   await page.locator('#crashSceneAzimuth').evaluate(el=>{el.value=120;el.dispatchEvent(new Event('input',{bubbles:true}));});
+   await page.waitForFunction(before=>$('crashSceneCanvas').toDataURL()!==before,firstView);
+   await page.locator('#crashSceneHits button').first().click();assert.ok(Number(await page.locator('#crashSceneTime').inputValue())<2);
+   await page.locator('#crashSceneEnd').click();assert.equal(await page.locator('#crashSceneTime').inputValue(),'2');
+   await crash.locator('details summary').click();await page.locator('#crashSceneVehicle').selectOption('A');await page.locator('#crashSceneSide').selectOption('front');
+   await page.locator('#crashSceneFile').setInputFiles(files[0]);await page.waitForFunction(()=>!!state.vehicles.find(v=>v.id==='A').crashVisual?.views?.front);
+   await page.locator('#crashSceneCrush').evaluate(el=>{el.value=15;el.dispatchEvent(new Event('input',{bubbles:true}));});await page.locator('#crashSceneApply').click();assert.equal(await page.evaluate(()=>state.vehicles.find(v=>v.id==='A').crashVisual.crush.front),.15);
+   const rendering=await page.evaluate(async()=>{const v=state.vehicles[0],source=v.crashVisual.views.front,im=await imageLoad(source),temp=outputCanvas(640),g=temp.getContext('2d');const results=UnfallCrashRender.draw(g,state,getMotion(),state.duration,{azimuth:0,elevation:35,vehicle:'A',map:bg,images:new Map([[source,im]])});return {...results,visible:g.getImageData(10,10,1,1).data[3]};});assert.ok(rendering.faces>0&&rendering.textured>0&&rendering.visible===255);
+   const [pngDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#crashSceneExport').click()]);assert.equal(pngDownload.suggestedFilename(),'Unfallstudio-3D-Illustration.png');
+   await page.locator('#crashSceneClose').click();await crash.waitFor({state:'hidden'});
+   await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.vehicles.find(v=>v.id==='A')?.crashVisual?.crush?.front===.15);
+   await menu('map','map-3d');await crash.waitFor({state:'visible'});assert.equal(await page.locator('#crashSceneTime').inputValue(),'0');await page.locator('#crashSceneClose').click();
+   console.log('3D crash scene passed: calibrated contact, adjustable orbit, photo surface, manual deformation, PNG export and project reload');
    assert.deepEqual(errors,[]);
    console.log('Browser smoke passed:',viewport.width+'x'+viewport.height);
    await context.close();
