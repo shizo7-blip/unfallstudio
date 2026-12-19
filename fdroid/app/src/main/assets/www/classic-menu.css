@@ -1,16 +1,25 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-body.classic-menu-ready header{position:sticky;top:0;z-index:75;flex-wrap:wrap;gap:6px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:7px}
-.classic-menu{display:flex;flex-wrap:wrap;gap:3px;flex:0 0 100%;width:100%;padding-top:5px;border-top:1px solid #ffffff30}
-.classic-menu>button{flex:0 0 auto;background:transparent;color:#e6f0f3;border:1px solid transparent;min-height:36px;border-radius:5px;padding:5px 12px;font-size:14px;white-space:nowrap;line-height:1.2}
-.classic-menu>button:hover,.classic-menu>button[aria-expanded=true]{background:#325561;border-color:#78959d;color:white}
-.classic-menu-dropdown{position:fixed;z-index:95;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #b9ccd3;border-radius:8px;box-shadow:0 10px 32px #102b3955;padding:4px;display:grid;gap:1px}
-.classic-menu-dropdown[hidden]{display:none!important}
-.classic-menu-dropdown>button{border:0;border-radius:4px;background:white;text-align:left;white-space:normal;min-height:36px;padding:8px 11px;font-size:14px;line-height:1.3}
-.classic-menu-dropdown>button:hover,.classic-menu-dropdown>button:focus-visible{background:#e5f1ef;color:#143f43}
-.classic-menu-dropdown>button:disabled{opacity:.42}
-body.classic-menu-ready .toolbar,body.classic-menu-ready #sideTabs,body.classic-menu-ready #mobileNav{display:none!important}
-@media(max-width:900px){body.classic-menu-ready{padding-bottom:max(12px,env(safe-area-inset-bottom))}.classic-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.classic-menu>button{min-height:36px;padding:4px 2px;font-size:12px}.classic-menu-dropdown>button{min-height:44px;font-size:15px}body.classic-menu-ready header{padding-left:8px;padding-right:8px}.classic-menu-ready .header-actions{gap:4px}}
-@media(max-width:360px){.classic-menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Five fixed destinations, with responsive command tiles in a separate sheet. */
+body.classic-menu-ready{--dock-height:76px;padding-bottom:calc(var(--dock-height) + env(safe-area-inset-bottom) + 10px)}
+body.classic-menu-ready>header{position:sticky;top:0;z-index:75;padding-top:max(8px,env(safe-area-inset-top))}
+html:has(body.classic-menu-ready){scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.classic-menu{position:fixed;z-index:1103;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:#142c35;border-top:1px solid #3b5860;box-shadow:0 -4px 20px #142c3526}
+.classic-menu>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:62px;padding:4px 1px;border:1px solid transparent;border-radius:11px;background:transparent;color:#c4d6da;font-size:12px;font-weight:650;line-height:1.15;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+.tile-icon{display:inline-flex;flex:none;align-items:center;justify-content:center;width:24px;height:24px;line-height:1;color:inherit}.tile-icon svg{width:100%;height:100%;display:block}
+.classic-menu>button:hover,.classic-menu>button[aria-expanded=true],.classic-menu>button[aria-pressed=true],.classic-menu>button.is-current{background:#28515c;color:#fff;border-color:#48737b}
+.classic-menu>button:focus-visible,.classic-menu-dropdown button:focus-visible{outline:3px solid #e6a957;outline-offset:-3px}
+.tile-menu-shade{position:fixed;inset:0;z-index:1101;background:#102a384d;touch-action:none}
+.classic-menu-dropdown{position:fixed;z-index:1102;left:50%;bottom:calc(var(--dock-height) + env(safe-area-inset-bottom) + 9px);transform:translateX(-50%);width:min(720px,calc(100% - 20px));max-height:calc(100dvh - var(--dock-height) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 26px);display:flex;flex-direction:column;overflow:hidden;padding:0;background:#f4f8f8;color:#173b49;border:1px solid #b9ccd3;border-radius:18px;box-shadow:0 12px 42px #102b3955;box-sizing:border-box}
+.classic-menu-dropdown[hidden],.tile-menu-shade[hidden]{display:none!important}
+.tile-menu-head{display:flex;align-items:center;gap:8px;flex:none;padding:10px 12px;border-bottom:1px solid #d5e0e2;background:#fff}.tile-menu-head h2{flex:1;margin:0;font-size:19px;line-height:1.2}.tile-menu-head button{display:grid;place-items:center;min-height:44px;width:44px;padding:0;border:1px solid #d3e1e3;border-radius:10px;background:#edf3f4;color:#244b56}
+.tile-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable}
+.tile-menu-grid>button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-width:0;min-height:96px;text-align:left;white-space:normal;overflow-wrap:anywhere;background:#fff;border:1px solid #d0dfe1;border-radius:12px;color:#183d49;padding:12px;font-size:14px;font-weight:650;line-height:1.3;touch-action:manipulation}
+.tile-menu-grid>button .tile-icon{background:#e2eeed;color:#255a5d;width:34px;height:34px;padding:6px;border-radius:9px;box-sizing:border-box}
+.tile-menu-grid>button:not(:disabled):hover,.tile-menu-grid>button:not(:disabled):active{background:#e8f4f0;border-color:#609a92}.tile-menu-grid>button:disabled{opacity:.43;cursor:not-allowed}
+body.classic-menu-ready .toolbar,body.classic-menu-ready #sideTabs,body.classic-menu-ready #mobileNav,body.map-open .classic-menu,body.map-open .classic-menu-dropdown,body.map-open .tile-menu-shade{display:none!important}
+@media(min-width:901px){.classic-menu{left:50%;right:auto;transform:translateX(-50%);width:min(720px,calc(100% - 20px));border:1px solid #3b5860;border-bottom:0;border-radius:17px 17px 0 0;box-sizing:border-box}.classic-menu>button{font-size:13px}}
+@media(max-width:600px){.tile-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}.tile-menu-grid>button{min-height:89px;padding:10px;font-size:13px}.classic-menu>button{font-size:11px}.tile-menu-head h2{font-size:18px}}
+@media(max-height:500px) and (orientation:landscape){body.classic-menu-ready{--dock-height:60px}.classic-menu{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}.classic-menu>button{min-height:52px;flex-direction:row;gap:5px}.classic-menu>button .tile-icon{width:21px;height:21px}.tile-menu-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px;gap:6px}.tile-menu-grid>button{min-height:64px;flex-direction:row;align-items:center;justify-content:flex-start;padding:7px;gap:6px;font-size:12px}.tile-menu-grid>button .tile-icon{width:28px;height:28px;padding:4px}.tile-menu-head{padding:5px 10px}}
 #vehicleImageDialog input[type=file]{max-width:100%;font-size:14px}
 
 /* Map-first rotation panel, controls stay outside the map gesture layer. */
@@ -20,5 +29,5 @@ body.classic-menu-ready .toolbar,body.classic-menu-ready #sideTabs,body.classic-
 .size-map-tools> b{display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.size-control{display:flex;align-items:center;gap:6px}.size-control input[type=range]{flex:1;min-width:0;width:auto}.size-control button{flex:0 0 42px;font-size:20px;padding:3px}.size-map-tools #sizeDone{margin-top:5px}.size-map-tools .angle-map-value{margin:0}.size-map-tools .angle-map-value output{font-size:17px}
 
 /* Keep menus above the floating reset control. Compact landscape controls. */
-.classic-menu-dropdown{z-index:1100}.angle-map-tools{max-height:55%;touch-action:pan-y}.stage.angle-editing .viewport-tools{z-index:13}.stage.angle-editing #mapFullscreen{display:none!important}.size-map-tools .size-control input[type=range]{margin:0;min-height:26px}.size-map-tools .size-control button{min-height:34px}.stage.angle-editing{touch-action:none}
+.angle-map-tools{max-height:55%;touch-action:pan-y}.stage.angle-editing .viewport-tools{z-index:13}.stage.angle-editing #mapFullscreen{display:none!important}.size-map-tools .size-control input[type=range]{margin:0;min-height:26px}.size-map-tools .size-control button{min-height:34px}.stage.angle-editing{touch-action:none}
 @media (orientation:landscape) and (max-height:500px){.angle-map-tools{left:auto;right:8px;top:8px;bottom:auto;transform:none;width:min(280px,43vw);max-height:calc(100% - 16px)}.stage.angle-editing .viewport-tools{right:auto;max-width:52vw}.angle-map-tools button{min-height:30px}.angle-map-tools #angleDone,.size-map-tools #sizeDone{min-height:30px}.angle-map-tools input[type=range]{min-height:22px;margin:0}}

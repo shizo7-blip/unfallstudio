@@ -22,8 +22,23 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    const context=await browser.newContext({viewport,hasTouch:viewport.width<500,isMobile:viewport.width<500,deviceScaleFactor:viewport.width<500?2.75:1});const page=await context.newPage();const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
-   const menu=async(group,command)=>{await page.locator('#classicMenu [data-menu="'+group+'"]').click();await page.locator('#classicMenuDropdown [data-command="'+command+'"]').click();};
-   assert.equal(await page.locator('#classicMenu > button').count(),9);
+   const menu=async(group,command)=>{const direct=page.locator('#classicMenu [data-menu="'+group+'"]');if(await direct.count())await direct.click();else {await page.locator('#classicMenu [data-menu="more"]').click();await page.locator('#classicMenuDropdown [data-menu="'+group+'"]').click();}await page.locator('#classicMenuDropdown [data-command="'+command+'"]').click();};
+   // All previous menus remain reachable via the five-destination dock.
+   const dock=page.locator('#classicMenu'),sheet=page.locator('#classicMenuDropdown');
+   assert.equal(await dock.locator('> button').count(),5);
+   const dockBox=await dock.boundingBox();assert.ok(dockBox.y+dockBox.height<=viewport.height+1&&dockBox.y>viewport.height-100);
+   await dock.locator('[data-menu="start"]').click();assert.ok(await sheet.locator('[data-command="save"]').isVisible());
+   await page.keyboard.press('Escape');assert.ok(await sheet.isHidden());
+   assert.equal(await dock.locator('[data-menu="start"]').evaluate(el=>document.activeElement===el),true);
+   await dock.locator('[data-menu="route"]').click();assert.ok(await sheet.locator('[data-command="append"]').isDisabled());
+   await dock.locator('[data-menu="more"]').click();assert.deepEqual(await sheet.locator('[data-menu]').evaluateAll(els=>els.map(e=>e.dataset.menu)),['edit','map','analysis','docs','export','view']);
+   for(const g of ['edit','map','analysis','docs','export','view']){await sheet.locator('[data-menu="'+g+'"]').click();assert.ok(await sheet.locator('[data-command]').count()>0);await sheet.locator('.tile-menu-back').click();}
+   await sheet.locator('.tile-menu-close').click();assert.ok(await sheet.isHidden());
+   await dock.locator('[data-menu="vehicle"]').click();const panelBox=await sheet.boundingBox();assert.ok(panelBox.x>=0&&panelBox.y>=0&&panelBox.x+panelBox.width<=viewport.width+1&&panelBox.y+panelBox.height<=dockBox.y);
+   await sheet.locator('[data-command="notes"]').scrollIntoViewIfNeeded();assert.ok(await sheet.locator('[data-command="notes"]').isDisabled());
+   await dock.locator('[data-menu="scene"]').click();assert.ok(await sheet.isHidden());
+   await page.locator('#mapFullscreen').click();assert.ok(await dock.isHidden());await page.locator('#closeMap').click();assert.ok(await dock.isVisible());
+   console.log('Tile navigation passed: all categories, disabled commands, scrolling, keyboard and fullscreen');
    await menu('analysis','inverse');
    const dialog=page.locator('#inverseCrashDialog');
    assert.ok(await dialog.isVisible(),'inverse dialog must be visible');
@@ -69,6 +84,12 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    assert.ok(await page.evaluate(()=>!document.activeElement?.matches('input:not([type=range]):not([type=hidden]),textarea')));
    await press(page.locator('#angleDone'));await page.locator('#angleMapTools').waitFor({state:'hidden'});
    if(touch){
+    for(const small of [{width:320,height:568},{width:851,height:393}]){
+     await page.setViewportSize(small);await dock.locator('[data-menu="vehicle"]').tap();
+     const bounds=await sheet.boundingBox(),nav=await dock.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=small.width+1&&bounds.y+bounds.height<=nav.y);
+     await sheet.locator('[data-command="notes"]').scrollIntoViewIfNeeded();assert.ok(await sheet.locator('[data-command="notes"]').isVisible());
+     await sheet.locator('.tile-menu-close').tap();assert.ok(await sheet.isHidden());
+    }
     await page.setViewportSize({width:851,height:393});
     await menu('vehicle','size');await page.locator('#sizeMapTools').waitFor({state:'visible'});
     await page.waitForFunction(()=>{const p=$('sizeMapTools').getBoundingClientRect(),r=c.getBoundingClientRect(),q=pose(current(),time),x=r.left+q.x*r.width/state.w,y=r.top+q.y*r.height/state.h;return p.right<=innerWidth+1&&p.bottom<=innerHeight+1&&x>=0&&x<p.left&&y>=0&&y<innerHeight;});

@@ -2,7 +2,8 @@
 'use strict';
 (()=>{
 const nav=document.createElement('nav');nav.id='classicMenu';nav.className='classic-menu';nav.setAttribute('aria-label','Hauptmenü');
-const panel=document.createElement('div');panel.id='classicMenuDropdown';panel.className='classic-menu-dropdown';panel.hidden=true;
+const panel=document.createElement('section');panel.id='classicMenuDropdown';panel.className='classic-menu-dropdown';panel.hidden=true;panel.setAttribute('aria-labelledby','tileMenuTitle');
+const shade=document.createElement('div');shade.className='tile-menu-shade';shade.hidden=true;
 const buttons=new Map();let active=null,clip=null,projectName='Unfallstudio-Projekt.json',changing=false;
 const hasVehicle=()=>!!current(),hasRoute=()=>hasVehicle()&&!current().parentId;
 const click=id=>()=>{const el=$(id);if(!el||el.disabled){status('Funktion momentan nicht verfügbar. Voraussetzungen prüfen.');return}el.click()};
@@ -65,13 +66,53 @@ const groups=[
  ['export','Export',[action('png','Standbild (PNG)','png'),action('gif','Animation (GIF)','gif'),action('video','Video','video'),item('project','Projektdatei (JSON)',()=>saveProject(true)),field('tempo','Abspieltempo / Exporttempo','scene','playbackRate',()=>true)]],
  ['view','Ansicht',[item('scene','Szene / Karte',()=>showPanel('scene')),item('vehicles','Beteiligtenkatalog',()=>showPanel('vehicles')),item('properties','Fahrzeugdetails / Bewegung',()=>showPanel('properties')),item('project-panel','Projekteinstellungen',()=>showPanel('project')),action('play','Abspielen / Pause','play'),action('begin','Zum Szenenbeginn','start'),action('help','Anleitung','help'),action('install','App installieren','install')]]
 ];
-function closeMenu(focus=false){if(active){const b=buttons.get(active);b.setAttribute('aria-expanded','false');if(focus)b.focus();}active=null;panel.hidden=true;panel.replaceChildren();}
-function position(){if(!active)return;const r=buttons.get(active).getBoundingClientRect();const width=Math.min(340,innerWidth-16);panel.style.width=width+'px';panel.style.left=Math.max(8,Math.min(r.left,innerWidth-width-8))+'px';panel.style.top=(r.bottom+5)+'px';panel.style.maxHeight=Math.max(80,innerHeight-r.bottom-14)+'px';}
-async function run(command){closeMenu();if(recording||changing||!command.enabled())return;try{await command.run();}catch(e){status(e.message);}}
-function openMenu(group){const [id,label,commands]=group;if(active===id){closeMenu();return}closeMenu();active=id;buttons.get(id).setAttribute('aria-expanded','true');for(const command of commands){const b=document.createElement('button');b.type='button';b.dataset.command=command.id;b.textContent=command.label;b.disabled=recording||changing||!command.enabled();b.onclick=()=>run(command);panel.append(b);}panel.hidden=false;position();}
-for(const group of groups){const [id,label]=group,b=document.createElement('button');b.type='button';b.dataset.menu=id;b.textContent=label+' ▾';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',panel.id);b.onclick=()=>openMenu(group);buttons.set(id,b);nav.append(b);}
-document.querySelector('header').append(nav);document.body.append(panel);document.body.classList.add('classic-menu-ready');
-document.addEventListener('pointerdown',e=>{if(active&&!nav.contains(e.target)&&!panel.contains(e.target))closeMenu();});
-window.addEventListener('resize',position);window.addEventListener('scroll',position,{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();closeMenu(true);return;}if(!(e.ctrlKey||e.metaKey)||e.altKey||recording||document.querySelector('dialog[open]')||e.target.matches('input,textarea,select,[contenteditable=true]'))return;const key=e.key.toLowerCase(),id={c:'copy',x:'cut',v:'paste',s:e.shiftKey?'save-as':'save',o:'load'}[key];if(id){const command=groups.flatMap(g=>g[2]).find(c=>c.id===id);if(command&&command.enabled()){e.preventDefault();run(command);}}});
+// A compact dock keeps the scene clear. Secondary categories are one tap away.
+const primary=['start','vehicle','route'];
+const secondary=groups.filter(g=>!primary.includes(g[0]));
+const icons={
+ scene:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 15 5-5 5 5 3-3 5 5"/><circle cx="16" cy="8" r="1"/>',
+ start:'<path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h7a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 9h18"/>',
+ vehicle:'<path d="m5 10 2-5h10l2 5M3 15v4h3v-2m15-2v4h-3v-2M3 10h18v7H3zM6 13h2m8 0h2"/>',
+ route:'<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a4 4 0 0 0 0-8H9a3 3 0 0 1 0-6h5"/>',
+ more:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ edit:'<path d="m14 5 5 5M4 20l5-1 12-12-5-5L4 14z"/>',
+ map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',
+ analysis:'<path d="M3 3v18h18M6 15l4-5 4 2 5-6"/><path d="M16 6h3v3"/>',
+ docs:'<path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 4h8"/>',
+ export:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+ view:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ add:'<path d="M12 4v16M4 12h16"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/>',
+ save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',
+ arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',back:'<path d="M20 12H4m6-6-6 6 6 6"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',play:'<path d="m8 4 12 8-12 8z"/>',
+ size:'<path d="M4 4h16v16H4zM4 10l6-6m4 16 6-6M4 4h5M4 4v5m16 11h-5m5 0v-5"/>',
+ angle:'<path d="M4 4v16h16M4 12a8 8 0 0 1 8 8M4 20l13-13"/>',
+ lights:'<path d="M10 5 4 8v8l6 3zM14 7l6-2m-6 7h7m-7 5 6 2"/>',
+ copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H4v13h4"/>',
+ undo:'<path d="m8 5-5 5 5 5m-5-5h11a6 6 0 0 1 0 12"/>',
+ redo:'<path d="m16 5 5 5-5 5m5-5H10a6 6 0 0 0 0 12"/>',
+ zoom:'<circle cx="10" cy="10" r="6"/><path d="m14 14 7 7M7 10h6"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 1-1 3m0 3h.01"/>'
+};
+const commandIcons={new:'add',load:'start',close:'close',save:'save','save-as':'save',demo:'scene',exit:'close',append:'add',insert:'add','delete-point':'trash',finish:'close',choose:'vehicle',add:'add',delete:'trash',image:'scene',size:'size',angle:'angle',lights:'lights','lights-visible':'lights',notes:'docs',copy:'copy',paste:'copy',cut:'edit',undo:'undo',redo:'redo','map-load':'start','zoom-in':'zoom','zoom-out':'zoom',fit:'size',fullscreen:'size',photos:'scene',png:'export',gif:'play',video:'play',project:'save',play:'play',begin:'back',help:'help',install:'export'};
+function icon(id){const el=document.createElement('span');el.className='tile-icon';el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">'+(icons[id]||icons.arrow)+'</svg>';return el;}
+function labelButton(b,label,symbol){const text=document.createElement('span');text.className='tile-label';text.textContent=label;b.append(icon(symbol),text);return b;}
+const triggerFor=id=>buttons.get(id)||buttons.get('more');
+function refreshDock(){for(const [id,b] of buttons){if(id==='scene'){b.setAttribute('aria-pressed',String(!active&&mobilePanel==='scene'));continue;}const open=!!active&&triggerFor(active)===b;b.setAttribute('aria-expanded',String(open));b.classList.toggle('is-current',!active&&((id==='vehicle'&&['vehicles','properties','lights'].includes(mobilePanel))||(id==='start'&&mobilePanel==='project')));}}
+function closeMenu(focus=false){const trigger=active&&triggerFor(active);active=null;panel.hidden=true;shade.hidden=true;panel.replaceChildren();refreshDock();if(focus&&trigger)trigger.focus({preventScroll:true});}
+async function run(command){closeMenu(true);if(recording||changing||!command.enabled())return;try{await command.run();}catch(e){status(e.message);}}
+function menuHeader(label,back=false){const head=document.createElement('div');head.className='tile-menu-head';if(back){const b=document.createElement('button');b.type='button';b.className='tile-menu-back';b.setAttribute('aria-label','Zurück zu Werkzeuge');b.append(icon('back'));b.onclick=()=>openHub(true);head.append(b);}const title=document.createElement('h2');title.id='tileMenuTitle';title.textContent=label;const close=document.createElement('button');close.type='button';close.className='tile-menu-close';close.setAttribute('aria-label','Menü schließen');close.append(icon('close'));close.onclick=()=>closeMenu(true);head.append(title,close);return head;}
+function displayMenu(id,label,tiles,focus=false,back=false){active=id;panel.replaceChildren(menuHeader(label,back),tiles);panel.hidden=false;shade.hidden=false;tiles.scrollTop=0;refreshDock();if(focus)(tiles.querySelector('button:not(:disabled)')||panel.querySelector('.tile-menu-close')).focus({preventScroll:true});}
+function makeGrid(){const el=document.createElement('div');el.className='tile-menu-grid';return el;}
+function openMenu(group,focus=false){const [id,label,commands]=group;if(active===id){closeMenu(true);return;}const tiles=makeGrid();for(const command of commands){const b=document.createElement('button');b.type='button';b.dataset.command=command.id;labelButton(b,command.label,commandIcons[command.id]||id);b.disabled=recording||changing||!command.enabled();b.onclick=()=>run(command);tiles.append(b);}displayMenu(id,id==='start'?'Projekt / Datei':label,tiles,focus,!primary.includes(id));}
+function openHub(focus=false){const tiles=makeGrid();for(const group of secondary){const [id,label]=group;const b=document.createElement('button');b.type='button';b.dataset.menu=id;labelButton(b,label,id);b.onclick=e=>openMenu(group,e.detail===0);tiles.append(b);}displayMenu('more','Werkzeuge',tiles,focus);}
+function dock(id,label,symbol,run){const b=document.createElement('button');b.type='button';b.dataset.menu=id;labelButton(b,label,symbol);if(id==='scene')b.setAttribute('aria-pressed','true');else {b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',panel.id);}b.onclick=run;buttons.set(id,b);nav.append(b);}
+dock('scene','Szene','scene',()=>{closeMenu();if(!recording){showPanel('scene');stage.scrollIntoView({block:'center'});}});
+for(const id of ['start','vehicle','route']){const group=groups.find(g=>g[0]===id);dock(id,id==='start'?'Projekt':group[1],id,e=>openMenu(group,e.detail===0));}
+dock('more','Werkzeuge','more',e=>{if(active&&triggerFor(active)===buttons.get('more'))closeMenu(true);else openHub(e.detail===0);});
+document.body.append(shade,panel,nav);document.body.classList.add('classic-menu-ready');refreshDock();
+shade.onclick=()=>closeMenu(true);
+new MutationObserver(()=>{if(document.body.classList.contains('map-open')&&active)closeMenu();refreshDock();}).observe(document.body,{attributes:true,attributeFilter:['data-mobile-panel','class']});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();e.stopImmediatePropagation();closeMenu(true);}},true);
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||recording||document.querySelector('dialog[open]')||e.target.matches('input,textarea,select,[contenteditable=true]'))return;const key=e.key.toLowerCase(),id={c:'copy',x:'cut',v:'paste',s:e.shiftKey?'save-as':'save',o:'load'}[key];if(id){const command=groups.flatMap(g=>g[2]).find(c=>c.id===id);if(command&&command.enabled()){e.preventDefault();run(command);}}});
 })();

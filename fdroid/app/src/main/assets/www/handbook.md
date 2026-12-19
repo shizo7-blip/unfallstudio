@@ -8,14 +8,14 @@ Unfallstudio zeichnet einen von dir vorgegebenen Unfallablauf nach. Die App ermi
 
 Wenn du die App zum ersten Mal benutzt, arbeite diese Liste von oben nach unten ab:
 
-1. Öffne unter **Szene** mit **Karte laden** ein Kartenbild des Unfallortes.
-2. Stelle unter **Projekt** den Kartenmaßstab ein. Am zuverlässigsten ist eine bekannte Strecke in Metern.
-3. Öffne **Beteiligte** und füge das erste Fahrzeug hinzu.
+1. Öffne **Werkzeuge → Karte → Karte laden …** für ein Kartenbild des Unfallortes.
+2. Stelle unter **Werkzeuge → Karte** den Kartenmaßstab ein. Am zuverlässigsten ist eine bekannte Strecke in Metern.
+3. Öffne **Fahrzeug → Fahrzeug / Beteiligten hinzufügen** und wähle das erste Fahrzeug.
 4. Lege dessen Startpunkt und weitere Wegpunkte auf der Karte fest.
-5. Öffne **Bewegung** und stelle die Geschwindigkeit ein. Bei richtigem Kartenmaßstab kannst du km/h verwenden.
+5. Öffne **Strecke → Geschwindigkeit / Tempoabschnitte** und stelle die Geschwindigkeit ein. Bei richtigem Kartenmaßstab kannst du km/h verwenden.
 6. Füge das zweite Fahrzeug hinzu und lege auch dessen Weg fest.
 7. Drücke **Abspielen**. Prüfe, ob beide Fahrzeuge zur richtigen Zeit am richtigen Ort sind.
-8. Wähle unter **Projekt** **Projekt sichern** und speichere die JSON-Datei an einem Ort, den du wiederfindest.
+8. Wähle unter **Projekt** **Speichern** und sichere die JSON-Datei an einem Ort, den du wiederfindest.
 
 Tipp: Baue zunächst einen einfachen Ablauf mit wenigen Punkten. Ergänze erst danach Fotos, Notizen, Gebäude und weitere Details.
 
@@ -25,19 +25,19 @@ Nimm eine leere Übungskopie, keine wichtige Unfallakte. Lege auf einer richtig 
 
 **Antippen** heißt einmal kurz drücken. **Ziehen** heißt den Finger beziehungsweise die linke Maustaste gedrückt halten und bewegen. **Übernehmen** speichert eine Änderung im geöffneten Projekt; **Projekt sichern** erstellt zusätzlich deine eigene Datei.
 
-**Neue Anordnung ab 4.5:** Karte, Abspielen und Timeline bleiben in allen Tabs zusammen. Die Timeline steht direkt unter der Karte und steuert überall denselben Szenenzeitpunkt. Im Tab Bewegung folgen darunter auf dem Handy die Fahrweg-, Wegpunkt- und Geschwindigkeitswerkzeuge. Auf dem Computer stehen diese Werkzeuge rechts neben der Karte. Speichern und sämtliche Exporte findest du im Tab Projekt. Zusätzliche Kartenwerkzeuge, Fotos und Dokumentation öffnest du in der Szene über „Karte, Fotos & Dokumentation“.
+**Neue Kachelnavigation:** Die Karte und Timeline bleiben zusammen. Die untere Leiste öffnet die wichtigsten Funktionen als Kacheln. Weitere Funktionen sind unter Werkzeuge gruppiert.
 
 ## 2. Was die fünf Bereiche bedeuten
 
 | Bereich | Dafür ist er da |
 | --- | --- |
-| Szene | Karte anschauen, Fahrwege bearbeiten und Ablauf abspielen |
-| Beteiligte | Fahrzeuge, Personen, Tiere und Anhänger hinzufügen oder auswählen |
-| Bewegung | Gespeicherte Wegpunkte, Winkel und Geschwindigkeiten bearbeiten |
-| Licht | Fahrzeugbeleuchtung einstellen |
-| Projekt | Kartenmaßstab einstellen sowie Projektdateien öffnen und sichern |
+| Szene | Zur Karte und Wiedergabe zurückkehren |
+| Projekt | Projektdateien öffnen, neu erstellen und speichern |
+| Fahrzeug | Beteiligte, Größe, Winkel, Beleuchtung und Akten |
+| Strecke | Wegpunkte, Fahrweg, Zeit und Geschwindigkeit |
+| Werkzeuge | Bearbeiten, Karte, Analyse, Dokumentation, Export und Ansicht |
 
-Auf dem Handy stehen diese Bereiche unten. Auf einem größeren Bildschirm findest du die Werkzeuge seitlich. Wenn ein Fenster die Karte verdeckt, schließe es mit **Schließen** oder **Fertig**.
+Die Leiste ist auf Handy und Computer unten erreichbar. Innerhalb der Werkzeuge führt der Zurück-Pfeil zur Kategorienübersicht. Im Karten-Vollbild ist die Navigation ausgeblendet; schließe die große Karte, um sie wieder zu sehen. Wenn spätere Kapitel von Beteiligte, Bewegung oder Licht sprechen, findest du diese Funktionen jetzt unter Fahrzeug oder Strecke. Kartenmaßstab und Projekteinstellungen liegen unter Werkzeuge → Karte bzw. Werkzeuge → Ansicht.
 
 ## 3. Kartenbild laden und ansehen
 
