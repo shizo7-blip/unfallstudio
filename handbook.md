@@ -39,6 +39,12 @@ Nimm eine leere Übungskopie, keine wichtige Unfallakte. Lege auf einer richtig 
 
 Die Leiste ist auf Handy und Computer unten erreichbar. Innerhalb der Werkzeuge führt der Zurück-Pfeil zur Kategorienübersicht. Im Karten-Vollbild ist die Navigation ausgeblendet; schließe die große Karte, um sie wieder zu sehen. Wenn spätere Kapitel von Beteiligte, Bewegung oder Licht sprechen, findest du diese Funktionen jetzt unter Fahrzeug oder Strecke. Kartenmaßstab und Projekteinstellungen liegen unter Werkzeuge → Karte bzw. Werkzeuge → Ansicht.
 
+### 3D-Karte und Endbild
+
+Öffne **Werkzeuge → Karte → 3D-Kartenansicht** oder die Schaltfläche **3D** auf der Karte. Unter **Werkzeuge → Analyse → 3D-Endbild & Schadenzonen** öffnet sich die gleiche Ansicht am Ende der Animation. Ziehe auf der 3D-Fläche oder nutze Rundumblick, Neigung und Zoom. Zeitregler und Kontaktliste erlauben die Sicht auf frühere Positionen. Bei geladenen und sichtbaren Gebäudehöhen werden die entsprechenden 3D-Flächen mitgezeichnet.
+
+Unter Fahrzeugbilder und Verformung kannst du pro Fahrzeug Front-, Heck-, Seiten- und Dachfotos lokal einbinden und die gewünschte illustrative Verformung jeder Seite einstellen. Verwende gerade, freigestellte eigene oder freigegebene Fotos. Die Fotos werden auf ein schematisches Fahrzeugmodell projiziert, nicht in ein exaktes fotogrammetrisches Modell umgerechnet. Die berechnete Kontaktzone und normale Annäherungsgeschwindigkeit sind geometrische Hinweise, keine Schadensprognose. Verformung manuell eingeben und das PNG immer als Illustration kennzeichnen. Originale Beweisfotos separat dokumentieren.
+
 ## 3. Kartenbild laden und ansehen
 
 **Karte laden** öffnet die Dateiauswahl deines Gerätes. Wähle ein Bild, auf dem der benötigte Straßenausschnitt zu sehen ist. Möglichst eine senkrechte Draufsicht verwenden. Schrägbilder passen nicht zuverlässig zu maßstäblichen Fahrwegen und amtlichen Gebäudegrundrissen.

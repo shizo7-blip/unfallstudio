@@ -24,7 +24,7 @@ function createModel(base,vehicles,duration){
     const c=contact(a,p,b,q),key=i+':'+j;if(ignored.has(key)){if(!c)ignored.delete(key);continue}if(!c)continue;
     const ia=1/ra.mass,ib=1/rb.mass,total=ia+ib,p0=base.pose(a,t-dt),q0=base.pose(b,t-dt),pa=base.pose(a,t),qb=base.pose(b,t);
     const approach=((qb.x-q0.x-pa.x+p0.x)/dt+rb.vx-ra.vx)*c.x+((qb.y-q0.y-pa.y+p0.y)/dt+rb.vy-ra.vy)*c.y;
-    if(approach<0){if(!hitPairs.has(key)){hitPairs.add(key);impacts.push({t,ids:[a.id,b.id]})}const impulse=-approach/total;ra.vx-=impulse*ia*c.x;ra.vy-=impulse*ia*c.y;rb.vx+=impulse*ib*c.x;rb.vy+=impulse*ib*c.y}
+    if(approach<0){if(!hitPairs.has(key)){hitPairs.add(key);impacts.push({t,ids:[a.id,b.id],contact:{x:c.x,y:c.y}})}const impulse=-approach/total;ra.vx-=impulse*ia*c.x;ra.vy-=impulse*ia*c.y;rb.vx+=impulse*ib*c.x;rb.vy+=impulse*ib*c.y}
     const shift=c.depth+1e-6;ra.x-=shift*ia/total*c.x;ra.y-=shift*ia/total*c.y;rb.x+=shift*ib/total*c.x;rb.y+=shift*ib/total*c.y;
    }
   }
@@ -38,8 +38,8 @@ function createContactModel(base,vehicles,duration){
  const rootId=v=>{while(v.parentId)v=base.byId.get(v.parentId);return v.id},enabled=vehicles.filter(v=>v.collides!==false),pairs=[];
  for(let i=0;i<enabled.length;i++)for(let j=i+1;j<enabled.length;j++){const a=enabled[i],b=enabled[j];if(rootId(a)!==rootId(b))pairs.push({a,b,ignored:!!contact(a,base.pose(a,0),b,base.pose(b,0)),hit:false})}
  const impacts=[...(base.impacts||[])];for(let f=1;f<=Math.ceil(duration*120);f++){const start=(f-1)/120,end=Math.min(duration,f/120);let steps=1;
-  for(const v of enabled){const a=base.pose(v,start),b=base.pose(v,end);steps=Math.max(steps,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/Math.max(.05,Math.min(v.l,v.w)*.2)))}if(steps>256)throw Error('Fahrt für die Kontaktanzeige zu schnell. Geschwindigkeit oder Maßstab prüfen.');
-  for(let k=1;k<=steps;k++){const t=start+(end-start)*k/steps;for(const pair of pairs){if(pair.hit)continue;const c=contact(pair.a,base.pose(pair.a,t),pair.b,base.pose(pair.b,t));if(pair.ignored){if(!c)pair.ignored=false;continue}if(c){pair.hit=true;impacts.push({t,ids:[pair.a.id,pair.b.id]})}}}
+  for(const v of enabled){const a=base.pose(v,start),b=base.pose(v,end),turn=Math.abs(((b.a-a.a+540)%360)-180)*rad,travel=Math.hypot(b.x-a.x,b.y-a.y)+turn*Math.hypot(v.l,v.w)/2;steps=Math.max(steps,Math.ceil(travel/Math.max(.025,Math.min(v.l,v.w)*.1)))}if(steps>256)throw Error('Fahrt für die Kontaktanzeige zu schnell. Geschwindigkeit oder Maßstab prüfen.');
+  for(let k=1;k<=steps;k++){const t=start+(end-start)*k/steps,previous=start+(end-start)*(k-1)/steps;for(const pair of pairs){if(pair.hit)continue;const at=t=>contact(pair.a,base.pose(pair.a,t),pair.b,base.pose(pair.b,t));let c=at(t);if(pair.ignored){if(!c)pair.ignored=false;continue}if(c){let lo=previous,hi=t;if(!at(lo))for(let j=0;j<20;j++){const mid=(lo+hi)/2;if(at(mid))hi=mid;else lo=mid;}c=at(hi)||c;pair.hit=true;impacts.push({t:hi,ids:[pair.a.id,pair.b.id],contact:{x:c.x,y:c.y}})}}}
  }
  return {...base,basePose:base.pose,impacts,physicalResponse:!!base.physicalResponse};
 }
