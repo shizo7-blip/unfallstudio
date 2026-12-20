@@ -50,10 +50,15 @@ test('length and width inputs update independent dimensions in pixel and meter m
   $('width').value='1.2';$('width').oninput();assert.equal(v.l,30);assert.ok(Math.abs(v.w-12)<1e-10);
 });
 
-test('visibility button uses markers without enabling oversized vehicles; web and Android assets match',()=>{
+test('visibility controls enable separate screen symbols and preserve the original map body; web and Android assets match',()=>{
   const ui=read('visibility-ui.js'),legend=read('photos-ui.js');
-  assert.match(ui,/vehicleSymbols:false,vehicleFootprints:true,positionMarkers:true/);
-  assert.doesNotMatch(legend,/vehicleSymbols:/);
-  for(const name of ['app.js','visibility-ui.js','photos-ui.js'])
+  assert.match(ui,/vehicleSymbols:true,vehicleFootprints:false,positionMarkers:false/);
+  assert.match(legend,/vehicleSymbols:/);
+  for(const name of ['app.js','mobile.js','visibility.js','visibility-ui.js','photos-ui.js','photos.js','style.css'])
     assert.equal(read(name),read('fdroid/app/src/main/assets/www/'+name),name);
 });
+
+const V=require('../visibility.js');
+test('scaled-down vehicles get distinct legible screen icons without changing physical poses or dimensions',()=>{const scene={w:1200,h:800,vehicles:[{id:'a',l:5.7,w:2.3},{id:'b',l:5.7,w:2.3}]};const before=JSON.stringify(scene),m={pose:()=>({x:600,y:400,a:90})},rect={x:0,y:15,width:330,height:220},viewport={width:330,height:250};const icons=V.previewLayout(scene,m,0,rect,viewport);assert.equal(icons.length,2);assert.ok(icons.every(v=>v.enlarged&&v.l>=40&&v.w>=16));assert.ok(Math.hypot(icons[0].x-icons[1].x,icons[0].y-icons[1].y)>35);assert.ok(icons.every(v=>Math.abs(v.anchorX-165)<1e-8&&Math.abs(v.anchorY-125)<1e-8));assert.equal(V.pickPreview(icons,icons[1].x,icons[1].y).id,'b');assert.equal(JSON.stringify(scene),before);});
+test('high zoom draws a native-resolution exact size overlay for subpixel raster bodies, not an enlarged symbol',()=>{const s={w:1200,h:800,vehicles:[{id:'a',l:6,w:3}]},m={pose:()=>({x:20,y:10,a:0})},icons=V.previewLayout(s,m,0,{x:0,y:0,width:12000,height:8000},{width:330,height:250});assert.equal(icons.length,1);assert.equal(icons[0].enlarged,false);assert.equal(icons[0].l,60);assert.equal(icons[0].w,30);});
+test('legacy locator settings migrate to on-screen icons but not modified project geometry',()=>{const s={displayScaleVersion:2,layers:{vehicles:true,vehicleSymbols:false,positionMarkers:true},vehicles:[{l:5,w:2}]};V.migrateDisplay(s);assert.deepEqual(s.layers,{vehicles:true,vehicleSymbols:true,positionMarkers:false});assert.equal(s.displayScaleVersion,3);s.layers.vehicleSymbols=false;V.migrateDisplay(s);assert.equal(s.layers.vehicleSymbols,false);assert.deepEqual(s.vehicles,[{l:5,w:2}]);});

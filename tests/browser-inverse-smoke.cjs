@@ -132,11 +132,13 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    console.log('Vehicle lights passed: scene-time blink, brake, headlamps, preview/export and independent vehicles');
    // Reported regression: replace two participants on a calibrated map.
    page.once('dialog',d=>d.accept());await menu('start','new');await page.waitForFunction(()=>state.vehicles.length===0);
-   await page.evaluate(()=>{state.metersPerPixel=.25;state.layers={vehicles:false,positionMarkers:true,waypoints:true};sync();render();persist();});
+   await menu('map','scale');await page.locator('#scaleRatio').fill('1:3000');await page.locator('#applyRatio').click();await page.waitForFunction(()=>Math.abs(state.metersPerPixel-.79375)<1e-8);
+   assert.match(await page.locator('#scaleMeters').getAttribute('placeholder'),/Entfernung in Metern/);
+   await page.evaluate(()=>{state.layers={vehicles:false,vehicleSymbols:false,positionMarkers:true,waypoints:true};sync();render();persist();});
    async function addFromCatalog(index){
     await menu('vehicle','add');
     await press(page.locator('#catalog button').nth(index));
-    await page.waitForFunction(()=>{const v=current();return !!v&&mobilePanel==='scene'&&UnfallPhotos.layer(state,'vehicles')&&stage.getBoundingClientRect().bottom>0&&v.l*c.getBoundingClientRect().width/state.w>=40&&v.w*c.getBoundingClientRect().width/state.w>=16;},null,{timeout:10000});
+    await page.waitForFunction(()=>{const v=current();return !!v&&mobilePanel==='scene'&&UnfallPhotos.layer(state,'vehicles')&&stage.getBoundingClientRect().bottom>0&&previewLayout.some(p=>p.id===v.id&&p.enlarged&&p.l>=40&&p.w>=16);},null,{timeout:10000});
    }
    await addFromCatalog(0);await addFromCatalog(1);
    const oldIds=await page.evaluate(()=>state.vehicles.map(v=>v.id));
@@ -149,13 +151,19 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
     render(ctx,time,true);render(g,time,false);
     const x=Math.round(p.x),y=Math.round(p.y);
     const a=Array.from(ctx.getImageData(x,y,1,1).data),b=Array.from(g.getImageData(x,y,1,1).data);
-    return {ids:state.vehicles.map(v=>v.id),positions:state.vehicles.map(v=>[v.keys[0].x,v.keys[0].y]),scale:state.metersPerPixel,actual:state.vehicles.map(v=>[v.l,v.lengthMeters/.25,v.w,v.widthMeters/.25]),preview:a,export:b,routeStarted:v.routeStarted};
+    return {ids:state.vehicles.map(v=>v.id),positions:state.vehicles.map(v=>[v.keys[0].x,v.keys[0].y]),scale:state.metersPerPixel,actual:state.vehicles.map(v=>[v.l,v.lengthMeters/state.metersPerPixel,v.w,v.widthMeters/state.metersPerPixel]),preview:a,export:b,routeStarted:v.routeStarted,icons:previewLayout.map(p=>({id:p.id,x:p.x,y:p.y,l:p.l,w:p.w,enlarged:p.enlarged})),notice:!previewNotice.hidden};
    });
    assert.equal(check.ids.length,2);assert.ok(check.ids.every(id=>!oldIds.includes(id)));
-   assert.notDeepEqual(check.positions[0],check.positions[1]);assert.equal(check.scale,.25);
+   assert.notDeepEqual(check.positions[0],check.positions[1]);assert.ok(Math.abs(check.scale-.79375)<1e-8);assert.equal(check.icons.length,2);assert.ok(check.notice);assert.ok(check.icons.every(p=>p.enlarged&&p.l>=40&&p.w>=16));assert.ok(Math.hypot(check.icons[0].x-check.icons[1].x,check.icons[0].y-check.icons[1].y)>30);
    assert.ok(check.actual.every(([l,ml,w,mw])=>l===ml&&w===mw));assert.equal(check.routeStarted,false);
    assert.deepEqual(check.preview,check.export,'route handle must not paint over the body center');
-   console.log('Delete twice / re-add twice: vehicle bodies visible, distinct placeholder positions, scale retained');
+   await menu('route','finish');await page.locator('#zoomFit').click();await page.waitForFunction(()=>previewLayout.length===2&&previewLayout.every(v=>v.enlarged));
+   // Screen overlay is separate from the map's original pixels, also during playback and after reload.
+   const painted=await page.evaluate(()=>{render(ctx,time,false);const g=previewCanvas.getContext('2d'),d=previewCanvas.width/stage.clientWidth;return previewLayout.map(p=>g.getImageData(Math.round(p.x*d),Math.round(p.y*d),1,1).data[3]);});assert.ok(painted.every(a=>a>0));
+   await page.locator('#canvas').scrollIntoViewIfNeeded();const clickProxy=await page.evaluate(()=>{const p=previewLayout.find(p=>p.id!==selected),r=stage.getBoundingClientRect();return {x:r.left+stage.clientLeft+p.x,y:r.top+stage.clientTop+p.y,id:p.id};});if(touch)await page.touchscreen.tap(clickProxy.x,clickProxy.y);else await page.mouse.click(clickProxy.x,clickProxy.y);assert.equal(await page.evaluate(()=>selected),clickProxy.id);
+   await page.evaluate(()=>{state.layers={...state.layers,vehicles:false};render();});assert.equal(await page.locator('#vehiclePreviewCanvas').getAttribute('data-count'),'0');
+   await page.evaluate(()=>{$('showVehicles').click();});await page.waitForFunction(()=>previewLayout.length===2);await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.vehicles.length===2&&previewLayout.length===2);
+   console.log('1:3000 scale: delete/re-add, overview/reset, distinct real vehicle symbols, selection, playback and reload preserve physical dimensions');
    // Calibrated 3D scene, collision annotations, rotation, local photo projection and export.
    await page.evaluate(async()=>{const map=document.createElement('canvas');map.width=300;map.height=200;const g=map.getContext('2d');g.fillStyle='#b8c5bd';g.fillRect(0,0,300,200);g.fillStyle='#657777';g.fillRect(0,60,300,80);const car=(id,x,color,a,end)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color,routeStarted:true,keys:[{t:0,x,y:100,a},{t:2,x:end,y:100,a}]});await load({version:1,duration:2,w:300,h:200,map:map.toDataURL('image/png'),vehicles:[car('A',50,'#1989aa',0,130),car('B',170,'#b44b53',180,130)],metersPerPixel:.1,collisions:true});persist();});
    await menu('analysis','end-3d');const crash=page.locator('#crashSceneDialog');await crash.waitFor({state:'visible'});
