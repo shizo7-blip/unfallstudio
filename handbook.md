@@ -279,7 +279,7 @@ Ein ausgeblendetes Element ist nicht gelöscht. Bei Fotos muss zusätzlich das e
 
 **Bewegungspunkte einblenden** macht die Punkte des ausgewählten Fahrzeugs sichtbar. In der Szene steht außerdem, wie viele Punkte gespeichert sind.
 
-Die normale Fahrzeugdarstellung ist maßstäblich. Bei einem großen Kartenausschnitt kann ein Auto sehr klein wirken. Die Legende bietet vergrößerte Fahrzeugsymbole oder eine Positionshilfe. Vergrößerte Symbole sind ausdrücklich nicht maßstäblich.
+Die Fahrzeugabmessungen, Fahrwege und Exporte bleiben maßstäblich. Kleine Fahrzeuge werden auf dem Bildschirm automatisch als vergrößerte, ausdrücklich gekennzeichnete Modelle dargestellt. Bei überlappenden Symbolen zeigt eine Linie die tatsächliche Position. Unter Kartenlegende lässt sich diese Anzeigehilfe abschalten.
 
 ## 17. Messen, Verkehrszeichen und Licht
 
@@ -323,7 +323,7 @@ Exporte enthalten die sichtbare Kennzeichnung **IN ENTWICKLUNG · Unfallstudio**
 
 | Problem | Zuerst prüfen |
 | --- | --- |
-| Fahrzeug nicht sichtbar | Richtiges aktives Fahrzeug? Ebene Fahrzeuge aktiv? Mit Einpassen ganze Karte zeigen; Positionshilfe oder vergrößerte Symbole testen. |
+| Fahrzeug nicht sichtbar | Richtiges aktives Fahrzeug? Ebene Fahrzeuge aktiv? Mit Einpassen ganze Karte zeigen; kleine Fahrzeuge über die Kartenlegende vergrößert anzeigen. |
 | Bewegungspunkte scheinbar weg | Gespeicherte Punktanzahl ansehen, Fahrzeug auswählen und Bewegungspunkte einblenden oder bearbeiten. |
 | Fahrzeug zu klein oder riesig | Kartenmaßstab und Fahrzeugmaße prüfen; vergrößerte Symbole von tatsächlichen Umrissen unterscheiden. |
 | Geschwindigkeit passt nicht | Kartenmaßstab, km/h beziehungsweise Bildpixel/s und spätere Geschwindigkeitswechsel prüfen. |
