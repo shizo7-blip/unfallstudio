@@ -26,6 +26,10 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    // All previous menus remain reachable via the five-destination dock.
    const dock=page.locator('#classicMenu'),sheet=page.locator('#classicMenuDropdown');
    assert.equal(await dock.locator('> button').count(),5);
+   assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('symbol-workspace-ready')),'compact workspace must initialize');
+   for(const id of ['scaleScanQuick','quickAddActor','precisionRouteOpen','zoomIn','zoomOut','play','start']){
+    const b=page.locator('#'+id);assert.ok(await b.isVisible(),id+' must be visible');assert.ok(await b.getAttribute('aria-label'),id+' accessible name');const r=await b.boundingBox();assert.ok(r.width>=43&&r.height>=43,id+' touch target');
+   }
    const dockBox=await dock.boundingBox();assert.ok(dockBox.y+dockBox.height<=viewport.height+1&&dockBox.y>viewport.height-100);
    await dock.locator('[data-menu="start"]').click();assert.ok(await sheet.locator('[data-command="save"]').isVisible());
    await page.keyboard.press('Escape');assert.ok(await sheet.isHidden());
@@ -306,7 +310,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    const scanImage=await page.evaluate(()=>{const m=document.createElement('canvas');m.width=2400;m.height=1600;const g=m.getContext('2d');g.fillStyle='#e6e9df';g.fillRect(0,0,m.width,m.height);g.fillStyle='#fff';g.fillRect(0,300,2400,130);g.fillRect(440,0,120,1600);g.fillStyle='#282828';g.font='28px Arial';g.fillText('50 m',2040,1425);g.strokeStyle='#282828';g.lineWidth=3;g.beginPath();g.moveTo(2000,1438);g.lineTo(2000,1450);g.lineTo(2200,1450);g.lineTo(2200,1438);g.stroke();return m.toDataURL('image/png').split(',')[1]});
    await page.locator('#map').setInputFiles({name:'scale-screenshot.png',mimeType:'image/png',buffer:Buffer.from(scanImage,'base64')});await page.waitForFunction(()=>state.w===1600&&!!bg&&scaleScanSource?.bg===bg);
    await menu('map','scale-scan');const sd=page.locator('#scaleScanDialog');await sd.waitFor({state:'visible'});await page.waitForFunction(()=>!$('scaleScanSearch').disabled&&$('scaleScanCandidates').options.length>1,{},{timeout:20000});
-   assert.equal(await page.locator('#scaleScanValue').inputValue(),'50');assert.equal(await page.locator('#scaleScanUnit').inputValue(),'m');assert.ok(await page.locator('#scaleScanApply').isDisabled());assert.equal(await page.evaluate(()=>state.metersPerPixel),undefined);
+   assert.equal(await page.locator('#scaleScanValue').inputValue(),'50');assert.equal(await page.locator('#scaleScanUnit').inputValue(),'m');assert.ok(await page.locator('#scaleScanApply').isDisabled());assert.equal(await page.evaluate(()=>state.metersPerPixel),undefined);const sticky=await page.locator('#scaleScanApply').boundingBox();assert.ok(sticky.y>=0&&sticky.y+sticky.height<=viewport.height+1,'confirmation must stay within viewport before scrolling');
    await page.locator('#scaleScanConfirmed').check();assert.ok(await page.locator('#scaleScanApply').isEnabled());await page.locator('#scaleScanApply').click();await sd.waitFor({state:'hidden'});assert.ok(await page.evaluate(()=>Math.abs(state.metersPerPixel-.375)<.006&&state.scaleEvidence.sourceWidth===2400&&state.scaleEvidence.labelMethod==='ocr'&&Math.abs(state.vehicles[0].l-4.5/state.metersPerPixel)<1e-7));
    await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.scaleEvidence?.sourceWidth===2400);assert.ok(await page.evaluate(()=>Math.abs(state.metersPerPixel-.375)<.006));
    await menu('map','scale-scan');await page.waitForFunction(()=>!$('scaleScanSearch').disabled,{},{timeout:20000});await page.locator('#scaleScanFit').click();await page.locator('#scaleScanManual').click();
