@@ -164,6 +164,10 @@ Das Zeitfenster begrenzt, wie lange du den Ablauf ansiehst oder exportierst. Ein
 
 Bei einer älteren Projektdatei können Geschwindigkeiten in Bildpixeln pro Sekunde gespeichert sein. Die App bietet eine ausdrückliche Umstellung an. Prüfe die Zahlen danach; die richtige Maßeinheit darf nicht einfach vorausgesetzt werden.
 
+### Zeit-Weg-Analyse
+
+Öffne **Zeit-Weg-Analyse** unter der Karte oder **Werkzeuge → Analyse → Zeit-Weg-Diagramm**. Wähle bis zu sechs Beteiligte. Wechsel zwischen zurückgelegtem Weg, Intervallgeschwindigkeit und Mittelpunktsabstand (genau zwei Beteiligte). Tippe ins Diagramm oder nutze den Zeitregler, um die Szene an die gewählte Stelle zu setzen. Die Option **Szenenbewegung (schematisch)** berücksichtigt aktivierte Szenenreaktionen und markierte Kontakte; **Vorgegebener Fahrweg** verwendet die geplanten Bewegungen ohne Szenenreaktion. Kontaktmarken können direkt angesprungen werden. **CSV-Daten exportieren** speichert Quelle, Maßstab, Stichproben, Zeit, Weg, Intervalltempo und Koordinaten. Ohne Maßstab gelten px und px/s. Der Weg ist die Summe der Stichprobenstrecken (maximal 0,05 s zwischen Stichproben; zusätzliche Wegpunktzeiten). Keine Messung realer Geschwindigkeit oder Abstände der Fahrzeugaußenkanten.
+
 ## 10. Straßenführung automatisch erkennen
 
 1. Wähle das Fahrzeug mit dem vorhandenen groben Fahrweg aus.

@@ -202,6 +202,28 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    assert.ok(await page.evaluate(()=>!document.body.classList.contains('map-open')&&!pan&&!routeEditing));
    await page.reload({waitUntil:'load'});await page.waitForFunction(()=>current()?.id==='precise-car');assert.equal(await routeState(),corrected);
    console.log('Precision path: pan, zoom/pinch, point placement, tangent, correction, fullscreen exit and reload passed; touch='+touch);
+   // Time-distance analysis: exact known motion, calibrated units, pair separation, touch seeking, CSV, read-only scene.
+   await page.evaluate(async()=>{const v=(id,x,end)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color:'#3c80ac',auto:true,pathMode:'linear',routeStarted:true,keys:[{t:0,x,y:100,a:0},{t:10,x:end,y:100,a:0}]});await load({version:1,duration:10,w:1200,h:800,map:null,vehicles:[v('Diagram A',100,1100),v('Diagram B',1100,100)],metersPerPixel:.1,collisions:true});persist()});
+   await menu('analysis','time-distance');await page.locator('#tdCanvas').waitFor({state:'visible'});
+   const chartState=()=>page.evaluate(()=>JSON.stringify(state));
+   const originalChartState=await chartState();
+   const chart=page.locator('#tdCanvas');assert.equal(await page.locator('#tdVehicles input:checked').count(),2);
+   await page.locator('#tdSeek').evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}))});
+   assert.equal(await page.evaluate(()=>time),5);assert.match(await page.locator('#tdReadout').innerText(),/50,00 m · 36,00 km\/h/);
+   assert.match(await page.locator('#tdReadout').innerText(),/Mittelpunktsabstand\s+0,00 m/);
+   await page.locator('#tdMetric').selectOption('speed');assert.ok(await chart.isVisible());
+   await page.locator('#tdMetric').selectOption('separation');assert.ok(await chart.isVisible());
+   await chart.scrollIntoViewIfNeeded();const cb=await chart.boundingBox(),chartX=cb.x+cb.width*.7,chartY=cb.y+cb.height*.5;
+   if(touch)await page.touchscreen.tap(chartX,chartY);else await page.mouse.click(chartX,chartY);
+   await page.waitForFunction(()=>time>6&&time<9);assert.equal(await page.evaluate(()=>time),Number(await chart.getAttribute('aria-valuenow')));
+   await page.locator('#tdSource').selectOption('scene');assert.ok(await page.locator('#tdContacts').isVisible());
+   await page.locator('#tdContacts button').first().click();assert.ok(await page.evaluate(()=>time>4&&time<5.1));
+   assert.equal(await chartState(),originalChartState,'analysis must not modify project data');
+   // The CSV download is provided by the existing platform export handler.
+   const csvPromise=page.waitForEvent('download');await page.locator('#tdCsv').click();const csvFile=await csvPromise;assert.equal(csvFile.suggestedFilename(),'Unfallstudio-Zeit-Weg.csv');
+   await page.evaluate(()=>{delete state.metersPerPixel;seek(time)});assert.match(await page.locator('#tdStatus').innerText(),/Kein Kartenmaßstab/);assert.match(await page.locator('#tdReadout').innerText(),/px\/s/);
+   await page.evaluate(()=>{$('timeDistancePanel').open=false});
+   console.log('Time-distance: known motion, pair separation, touch seek, contact seek, read-only data, CSV and missing scale passed; touch='+touch);
    // Calibrated 3D scene, collision annotations, rotation, local photo projection and export.
    await page.evaluate(async()=>{const map=document.createElement('canvas');map.width=300;map.height=200;const g=map.getContext('2d');g.fillStyle='#b8c5bd';g.fillRect(0,0,300,200);g.fillStyle='#657777';g.fillRect(0,60,300,80);const car=(id,x,color,a,end)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color,routeStarted:true,keys:[{t:0,x,y:100,a},{t:2,x:end,y:100,a}]});await load({version:1,duration:2,w:300,h:200,map:map.toDataURL('image/png'),vehicles:[car('A',50,'#1989aa',0,130),car('B',170,'#b44b53',180,130)],metersPerPixel:.1,collisions:true});persist();});
    await menu('analysis','end-3d');const crash=page.locator('#crashSceneDialog');await crash.waitFor({state:'visible'});
