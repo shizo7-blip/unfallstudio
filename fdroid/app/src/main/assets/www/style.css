@@ -135,3 +135,13 @@ body{background:radial-gradient(ellipse at 10% 0,#e3f0ed 0,transparent 45%),#f1f
 .lanes-dialog #laneDraftPanel{padding:10px;border:1px solid #d5e0e4;background:#fff;border-radius:10px;margin-bottom:10px}
 .lanes-dialog #laneFocus[aria-pressed="true"]{background:#176d5b;color:white}
 .lanes-dialog #laneRouteSummary{overflow-wrap:anywhere}
+
+.scale-scan-dialog label{display:block;margin:8px 0}
+.scale-scan-dialog input:not([type=checkbox]),.scale-scan-dialog select{width:100%;min-height:44px;font-size:16px;padding:8px;border:1px solid #c6d6dc;border-radius:8px;background:white}
+.scale-scan-dialog #scaleScanAdjust:not([hidden]){display:flex;align-items:end;flex-wrap:wrap}
+.scale-scan-dialog #scaleScanAdjust button{flex:1;min-width:44px}
+.scale-scan-dialog #scaleScanAdjust label{flex:1 1 100%;margin-bottom:0}
+.scale-scan-result{border-radius:8px;background:#e6f4f0;border:1px solid #bfddd5;padding:10px;font-weight:600;line-height:1.55}
+.scale-scan-confirm{padding:10px 0;line-height:1.5}
+.scale-scan-confirm input{width:20px;height:20px;vertical-align:middle}
+#scaleScanQuick{min-height:44px}
