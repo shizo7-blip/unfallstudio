@@ -224,6 +224,34 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    await page.evaluate(()=>{delete state.metersPerPixel;seek(time)});assert.match(await page.locator('#tdStatus').innerText(),/Kein Kartenmaßstab/);assert.match(await page.locator('#tdReadout').innerText(),/px\/s/);
    await page.evaluate(()=>{$('timeDistancePanel').open=false});
    console.log('Time-distance: known motion, pair separation, touch seek, contact seek, read-only data, CSV and missing scale passed; touch='+touch);
+   // Calibrated sight line inspection: independent directions, moving occluder, manual project obstacle, CSV and persistence.
+   await page.evaluate(async()=>{const v=(id,keys)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color:'#3c80ac',auto:true,pathMode:'linear',routeStarted:true,keys});await load({version:1,duration:10,w:1200,h:800,map:null,vehicles:[v('Sight A',[{t:0,x:100,y:100,a:0}]),v('Sight B',[{t:0,x:1000,y:100,a:180}]),v('Sight C',[{t:0,x:550,y:300,a:0},{t:5,x:550,y:100,a:0},{t:10,x:550,y:300,a:0}])],metersPerPixel:.1,collisions:false});persist()});
+   await menu('analysis','sight-analysis');const sight=page.locator('#sightAnalysisDialog');await sight.waitFor({state:'visible'});
+   await page.locator('#sightA').selectOption('Sight A');await page.locator('#sightB').selectOption('Sight B');
+   const sightSeek=async t=>page.locator('#sightSeek').evaluate((el,t)=>{el.value=String(t);el.dispatchEvent(new Event('input',{bubbles:true}))},t);
+   await sightSeek(0);assert.equal(await page.locator('#sightNowAB').getAttribute('data-state'),'free');assert.equal(await page.locator('#sightNowBA').getAttribute('data-state'),'free');
+   await sightSeek(5);assert.equal(await page.locator('#sightNowAB').getAttribute('data-state'),'blocked');assert.match(await page.locator('#sightNowAB').innerText(),/Sight C/);assert.equal(await page.locator('#sightNowBA').getAttribute('data-state'),'blocked');
+   await page.locator('#sightFirstAB').click();assert.equal(await page.evaluate(()=>time),0);
+   await page.locator('#sightLookA').fill('180');await page.locator('#sightLookA').dispatchEvent('change');assert.equal(await page.locator('#sightNowAB').getAttribute('data-state'),'outside');assert.equal(await page.locator('#sightNowBA').getAttribute('data-state'),'free');
+   await page.locator('#sightLookA').fill('0');await page.locator('#sightLookA').dispatchEvent('change');
+   const st=page.locator('#sightTimeline');await st.scrollIntoViewIfNeeded();const stBox=await st.boundingBox();if(touch)await page.touchscreen.tap(stBox.x+stBox.width*.7,stBox.y+18);else await page.mouse.click(stBox.x+stBox.width*.7,stBox.y+18);await page.waitForFunction(()=>time>6&&time<9);await sightSeek(0);
+   await page.locator('#sightObstaclePanel summary').click();await page.locator('#sightObstacleStart').click();
+   const sm=page.locator('#sightMap');await sm.scrollIntoViewIfNeeded();await page.waitForFunction(()=>$('sightPlacementBar').getBoundingClientRect().width>0);
+   // Test actual pointer placement in map-space, zoom and after zoom reset.
+   await page.locator('#sightPlus').click();await page.locator('#sightFit').click();
+   const place=async(x,y)=>{const b=await sm.boundingBox(),z=Math.min(b.width/1200,b.height/800),px=b.x+(b.width-1200*z)/2+x*z,py=b.y+(b.height-800*z)/2+y*z;if(touch)await page.touchscreen.tap(px,py);else await page.mouse.click(px,py)};
+   await place(400,60);await place(470,140);
+   await page.locator('#sightObstacleSave').waitFor({state:'visible'});assert.equal(await page.locator('#sightObstacleSave').isEnabled(),true);await page.locator('#sightObstacleSave').click();
+   await page.waitForFunction(()=>state.sightObstacles?.length===1);assert.equal(await page.locator('#sightNowAB').getAttribute('data-state'),'blocked');assert.match(await page.locator('#sightNowAB').innerText(),/Hecke/);
+   assert.equal(await page.locator('#sightNowBA').getAttribute('data-state'),'blocked');
+   const sightCsvPromise=page.waitForEvent('download');await page.locator('#sightCsv').click();assert.equal((await sightCsvPromise).suggestedFilename(),'Unfallstudio-Sichtfeld.csv');
+   await page.locator('#sightClose').click();assert.ok(await sight.isHidden());
+   await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.sightObstacles?.length===1&&state.vehicles.length===3);
+   await menu('analysis','sight-analysis');await page.locator('#sightA').selectOption('Sight A');await page.locator('#sightB').selectOption('Sight B');assert.equal(await page.locator('#sightNowAB').getAttribute('data-state'),'blocked');
+   await page.locator('#sightObstaclePanel summary').click();await page.locator('#sightObstacleDelete').click();assert.equal(await page.evaluate(()=>state.sightObstacles.length),0);assert.equal(await page.locator('#sightNowAB').getAttribute('data-state'),'free');
+   await page.evaluate(()=>{delete state.metersPerPixel;seek(time)});assert.match(await page.locator('#sightStatus').innerText(),/maßstab/i);assert.ok(await page.locator('#sightCsv').isDisabled());
+   await page.locator('#sightClose').click();
+   console.log('Sight analysis: both directions, moving blocker, field angle, touch time jump, manual obstacle, CSV, reload and scale validation passed; touch='+touch);
    // Calibrated 3D scene, collision annotations, rotation, local photo projection and export.
    await page.evaluate(async()=>{const map=document.createElement('canvas');map.width=300;map.height=200;const g=map.getContext('2d');g.fillStyle='#b8c5bd';g.fillRect(0,0,300,200);g.fillStyle='#657777';g.fillRect(0,60,300,80);const car=(id,x,color,a,end)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color,routeStarted:true,keys:[{t:0,x,y:100,a},{t:2,x:end,y:100,a}]});await load({version:1,duration:2,w:300,h:200,map:map.toDataURL('image/png'),vehicles:[car('A',50,'#1989aa',0,130),car('B',170,'#b44b53',180,130)],metersPerPixel:.1,collisions:true});persist();});
    await menu('analysis','end-3d');const crash=page.locator('#crashSceneDialog');await crash.waitFor({state:'visible'});

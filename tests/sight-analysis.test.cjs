@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const S=require('../sight-analysis.js'),M=require('../motion.js');
+const k=(t,x,y,a=0)=>({t,x,y,a});
+const v=(id,keys,type='car')=>({id,label:id,l:40,w:20,type,pathMode:'linear',keys});
+const cfg={a:'A',b:'B',eyeA:1.2,eyeB:1.2,lookA:0,lookB:0,fov:120};
+const scene=(extra={},other=[])=>({w:1200,h:800,duration:10,metersPerPixel:.1,vehicles:[v('A',[k(0,100,100)]),v('B',[k(0,1000,100,180)]),...other],...extra});
+const model=s=>M.createModel(s.vehicles,s.duration);
+const evalAt=(s,t=0,c=cfg)=>S.evaluate(s,model(s),c,t);
+const rect=(x0,y0,x1,y1)=>[{x:x0,y:y0,z:0},{x:x1,y:y0,z:0},{x:x1,y:y1,z:0},{x:x0,y:y1,z:0}];
+const building=(rings,height=4)=>({id:'Bldg',label:'Haus',height,footprints:[rings],collidable:false,surfaces:[]});
+test('clear geometric lines both ways; calibrated distance; no project mutation',()=>{const s=scene(),before=JSON.stringify(s),r=evalAt(s);assert.equal(r.ab.status,'free');assert.equal(r.ba.status,'free');assert.ok(r.ab.distance>89&&r.ab.distance<90);assert.equal(JSON.stringify(s),before)});
+test('outside directional field, independently adjustable look angle',()=>{const s=scene(),r=evalAt(s,0,{...cfg,lookA:180});assert.equal(r.ab.status,'outside');assert.equal(r.ba.status,'free');assert.equal(evalAt(s,0,{...cfg,lookA:180,fov:360}).ab.status,'free')});
+test('opaque vehicle blocker crosses line and clears again',()=>{const s=scene({},[v('C',[k(0,550,300),k(5,550,100),k(10,550,300)])]),r=S.scan(s,model(s),cfg);assert.equal(r.firstAB,0);assert.equal(r.firstBA,0);assert.equal(r.rows.length,101);assert.equal(r.rows[50].ab.status,'blocked');assert.equal(r.rows[50].ba.blocker.id,'C');assert.equal(r.rows.at(-1).ab.status,'free')});
+test('vehicle height matters; low obstacle beneath reference ray is not a blocker',()=>{const s=scene({},[v('C',[k(0,550,100)])]);assert.equal(evalAt(s).ab.status,'blocked');assert.equal(evalAt(s,0,{...cfg,eyeA:2.5,eyeB:2.5}).ab.status,'free')});
+test('building obstructions independent of collision participation and display layer',()=>{const s=scene({buildings:[building([rect(500,80,600,120)])],layers:{buildings:false}});const r=evalAt(s);assert.equal(r.ab.blocker.kind,'building');assert.equal(r.ba.blocker.id,'Bldg')});
+test('polygon holes remain unfilled, concave footprint does not fill bbox',()=>{const a={x:2,y:5,z:1},b={x:8,y:5,z:1},shape={height:3,x0:0,y0:0,x1:10,y1:10,rings:[rect(0,0,10,10),rect(1,1,9,9)]};assert.equal(S.polygonHit(a,b,shape),null);assert.notEqual(S.polygonHit({x:-2,y:5,z:1},b,shape),null);const concave={...shape,rings:[[...rect(0,0,10,2)]]};assert.equal(S.polygonHit(a,b,concave),null)});
+test('manual obstacles saved and rescaled; nearest blocker, directional height changes',()=>{const s=scene();const o=S.rectangle({x:400,y:80},{x:450,y:120},'Hecke',1.8,'H',s);s.sightObstacles=[o];assert.equal(evalAt(s).ab.blocker.id,'H');assert.equal(evalAt(s,0,{...cfg,eyeA:2.5,eyeB:2.5}).ab.status,'free');S.rescale(s,2,2);assert.equal(o.x0,800);assert.equal(o.y1,240)});
+test('validation rejects zero-area/out-of-map rectangles, invalid scale, duplicate IDs and invalid settings',()=>{const s=scene();assert.throws(()=>S.rectangle({x:1,y:1},{x:1,y:5},'x',2,'1',s));assert.throws(()=>S.rectangle({x:-1,y:1},{x:5,y:5},'x',2,'1',s));assert.throws(()=>evalAt(scene({metersPerPixel:null})),/maßstab/i);assert.throws(()=>evalAt(s,0,{...cfg,b:'A'}));assert.throws(()=>evalAt(s,0,{...cfg,eyeA:0}));const o=S.rectangle({x:1,y:1},{x:3,y:3},'x',2,'1',s);assert.throws(()=>S.validate({...s,sightObstacles:[o,o]}))});
+test('outside-map or coincident reference points are not assessable',()=>{const s=scene();s.vehicles[1].keys[0].x=1300;assert.equal(evalAt(s).ab.status,'unknown')});
+test('actual model can differ from planned pose, CSV records assumptions and source',()=>{const s=scene({},[v('C',[k(0,550,300)])]),m=model(s),actual={...m,pose:(v,t)=>v.id==='C'?{...m.pose(v,t),y:100}:m.pose(v,t)};assert.equal(S.scan(s,m,cfg).rows[0].ab.status,'free');const result=S.scan(s,actual,cfg);assert.equal(result.firstAB,null);assert.equal(result.rows[0].ab.status,'blocked');const csv=S.csv(result,cfg,s,'Szenenbewegung');assert.match(csv,/Quelle;Maßstab/);assert.match(csv,/"Szenenbewegung";0,1;0,1;0;"AB";"A";"B";1,2;1,2;0;120;"Sichtlinie verdeckt";"C"/)});
+test('mirrored Android assets and app project lifecycle hooks',()=>{for(const n of ['sight-analysis.js','sight-analysis-ui.js','app.js'])assert.equal(fs.readFileSync(path.join(__dirname,'..',n),'utf8'),fs.readFileSync(path.join(__dirname,'../fdroid/app/src/main/assets/www',n),'utf8'))});
