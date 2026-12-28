@@ -164,6 +164,44 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    await page.evaluate(()=>{state.layers={...state.layers,vehicles:false};render();});assert.equal(await page.locator('#vehiclePreviewCanvas').getAttribute('data-count'),'0');
    await page.evaluate(()=>{$('showVehicles').click();});await page.waitForFunction(()=>previewLayout.length===2);await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.vehicles.length===2&&previewLayout.length===2);
    console.log('1:3000 scale: delete/re-add, overview/reset, distinct real vehicle symbols, selection, playback and reload preserve physical dimensions');
+   // Precision editing: one-handed pan, pinch, fixed crosshair, exact commits and no geometry changes from navigation.
+   await page.evaluate(async()=>{await load({version:1,duration:10,w:1200,h:800,map:null,vehicles:[{id:'precise-car',type:'car',label:'Präzisionstest',l:60,w:30,color:'#3c80ac',auto:true,pathMode:'smooth',routeStarted:false,keys:[{t:0,x:600,y:400,a:0}]}],collisions:false});persist();});
+   assert.ok(await page.locator('#precisionRouteOpen').isEnabled());
+   await press(page.locator('#precisionRouteOpen'));
+   await page.waitForFunction(()=>precisionRoute&&view.z>view.min*2&&stage.classList.contains('map-expanded'));
+   const routeState=()=>page.evaluate(()=>JSON.stringify(current().keys));
+   const crosshair=await page.locator('#precisionCrosshair').boundingBox(),aim={x:crosshair.x+crosshair.width/2,y:crosshair.y+crosshair.height/2};
+   assert.ok(Math.abs(aim.x-viewport.width/2)<2&&Math.abs(aim.y-viewport.height/2)<2);
+   const layoutSafe=async()=>page.evaluate(()=>{const a=$('precisionCrosshair').getBoundingClientRect(),b=$('precisionSet').getBoundingClientRect(),p=$('precisionPoint').getBoundingClientRect();return b.height>=48&&p.height>=48&&b.bottom<=innerHeight+1&&(p.top>a.bottom||p.left>a.right)});
+   assert.ok(await layoutSafe());
+   const before=await routeState();
+   const dragAim=async(dx,dy)=>{
+    const a=await page.locator('#precisionCrosshair').boundingBox(),x=a.x+a.width/2,y=a.y+a.height/2;
+    if(touch){const cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dy,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+    else{await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:5});await page.mouse.up();}
+   };
+   await dragAim(35,-25);assert.equal(await routeState(),before);
+   if(touch){const b=await page.locator('#precisionSet').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2,cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-75,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();assert.equal(await routeState(),before);assert.equal(await page.evaluate(()=>current().routeStarted),false);}
+   const startAim=await page.evaluate(()=>({...precisionRoute.anchor}));assert.ok(startAim.x<.5&&startAim.y>.5);
+   await press(page.locator('#precisionSet'));await page.waitForFunction(()=>current().routeStarted,{},{timeout:5000}).catch(async e=>{throw Error('Start confirmation: '+JSON.stringify(await page.evaluate(()=>({hint:$('precisionHint').textContent,active:[...activePointers],anchor:precisionRoute?.anchor,point:precisionRoute?.point})))+' '+e.message)});
+   const start=await page.evaluate(()=>({...current().keys[0]}));assert.ok(Math.abs(start.x-startAim.x*1200)<1e-6&&Math.abs(start.y-startAim.y*800)<1e-6);
+   const beforeZoom=await routeState(),oldZoom=await page.evaluate(()=>view.z);
+   if(touch){const cdp=await context.newCDPSession(page);const {x,y}=aim;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-25,y,id:1},{x:x+25,y,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-65,y,id:1},{x:x+65,y,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+   else await press(page.locator('#zoomIn'));
+   assert.ok(await page.evaluate(old=>view.z>old,oldZoom));assert.equal(await routeState(),beforeZoom);
+   await dragAim(-65,-25);await press(page.locator('#precisionSet'));
+   await page.waitForFunction(()=>getMotion().waypoints(current()).length===2,{},{timeout:5000});
+   const course=await page.evaluate(()=>{const v=current(),a=v.keys[0],b=v.keys[1];return Math.abs(UnfallMotion.delta(pose(v,0).a,Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI))});
+   assert.ok(course<1e-6,'vehicle front follows route tangent');
+   await page.locator('#precisionPoint').selectOption('1');await dragAim(20,15);
+   const revised=await page.evaluate(()=>({...precisionRoute.anchor}));await press(page.locator('#precisionSet'));
+   await page.waitForFunction(({x,y})=>Math.abs(current().keys[0].x-x*state.w)<1e-6&&Math.abs(current().keys[0].y-y*state.h)<1e-6,revised,{timeout:5000});
+   const corrected=await routeState();await press(page.locator('#zoomFit'));assert.ok(await page.locator('#precisionCrosshair').isVisible());assert.equal(await routeState(),corrected);
+   if(touch){for(const size of [{width:320,height:568},{width:851,height:393}]){await page.setViewportSize(size);await page.waitForFunction(()=>stage.clientWidth===innerWidth&&stage.clientHeight===innerHeight);assert.ok(await layoutSafe());}await page.setViewportSize(viewport);}
+   await press(page.locator('#precisionDone'));assert.ok(await page.locator('#precisionCrosshair').isHidden());assert.ok(await dock.isVisible());assert.equal(await routeState(),corrected);
+   assert.ok(await page.evaluate(()=>!document.body.classList.contains('map-open')&&!pan&&!routeEditing));
+   await page.reload({waitUntil:'load'});await page.waitForFunction(()=>current()?.id==='precise-car');assert.equal(await routeState(),corrected);
+   console.log('Precision path: pan, zoom/pinch, point placement, tangent, correction, fullscreen exit and reload passed; touch='+touch);
    // Calibrated 3D scene, collision annotations, rotation, local photo projection and export.
    await page.evaluate(async()=>{const map=document.createElement('canvas');map.width=300;map.height=200;const g=map.getContext('2d');g.fillStyle='#b8c5bd';g.fillRect(0,0,300,200);g.fillStyle='#657777';g.fillRect(0,60,300,80);const car=(id,x,color,a,end)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color,routeStarted:true,keys:[{t:0,x,y:100,a},{t:2,x:end,y:100,a}]});await load({version:1,duration:2,w:300,h:200,map:map.toDataURL('image/png'),vehicles:[car('A',50,'#1989aa',0,130),car('B',170,'#b44b53',180,130)],metersPerPixel:.1,collisions:true});persist();});
    await menu('analysis','end-3d');const crash=page.locator('#crashSceneDialog');await crash.waitFor({state:'visible'});

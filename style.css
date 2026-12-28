@@ -67,3 +67,29 @@ body{background:radial-gradient(ellipse at 10% 0,#e3f0ed 0,transparent 45%),#f1f
 .stage #vehiclePreviewCanvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;transform:none;pointer-events:none;z-index:2}
 #vehiclePreviewNotice{position:absolute;bottom:8px;left:8px;z-index:3;max-width:calc(100% - 16px);background:#fffffff2;border:1px solid #b9ccd3;border-radius:6px;color:#234652;font-size:11px;font-weight:650;line-height:1.3;padding:5px 8px;pointer-events:none}
 #vehiclePreviewNotice[hidden]{display:none}.stage:has(#vehiclePreviewNotice:not([hidden])) .stagehint{visibility:hidden}.stage.map-expanded #vehiclePreviewNotice{bottom:80px}.stage.angle-editing #vehiclePreviewNotice{top:58px;bottom:auto}
+
+/* Touch-first precision editor: fixed aim, pan/zoom without moving the actual route. */
+#precisionRouteOpen{width:100%;margin-top:8px;min-height:48px;font-size:15px;font-weight:650}
+.precision-tools[hidden],#precisionCrosshair[hidden]{display:none!important}
+.precision-tools{position:absolute;inset:0;pointer-events:none;z-index:7;color:#173b49}
+.precision-tools button,.precision-tools select{min-height:48px;font-size:16px;touch-action:manipulation}
+.precision-heading,.precision-bottom{pointer-events:auto;position:absolute;left:8px;right:8px;background:#fff;border:1px solid #c1d5d9;border-radius:12px;padding:8px;box-shadow:0 2px 12px #142c3530}
+.precision-heading{top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:8px}
+.precision-heading strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.precision-bottom{bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr;gap:5px}
+.precision-explanation{font-size:11px;color:#52666e;line-height:1.2}.precision-bottom label{font-size:12px;font-weight:700;margin:0}
+.precision-bottom select{width:100%;margin:0}
+.precision-bottom p{font-size:13px;margin:0;line-height:1.35;min-height:2.7em}
+.precision-actions{display:flex;gap:6px}
+.precision-actions button{flex:1}
+#precisionCrosshair{position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 0 0 2px #124f42,0 1px 5px #142c3580;border-radius:50%;pointer-events:none;z-index:6}
+#precisionCrosshair:before,#precisionCrosshair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 0 1px #124f42;left:50%;top:50%;transform:translate(-50%,-50%)}
+#precisionCrosshair:before{width:28px;height:2px}#precisionCrosshair:after{height:28px;width:2px}
+.stage.precision-route .map-edit-tools,.stage.precision-route .map-exit-control,.stage.precision-route #panView,.stage.precision-route #mapFullscreen,.stage.precision-route .stagehint,.stage.precision-route #vehiclePreviewNotice{display:none!important}
+.stage.precision-route .viewport-tools{top:calc(max(8px,env(safe-area-inset-top)) + 68px);z-index:8;left:8px;right:auto;gap:6px}
+.stage.precision-route .viewport-tools button{min-width:48px;min-height:48px;font-size:16px;padding:8px}
+.stage.precision-route #canvas{cursor:grab}
+@media(min-width:650px){.precision-bottom{max-width:480px;left:auto;right:8px}.precision-heading{right:auto;width:min(480px,calc(100% - 16px))}}
+@media(max-height:500px) and (orientation:landscape){.precision-bottom{max-width:240px;left:auto;right:8px}.stage.precision-route .viewport-tools{flex-direction:column;right:auto}.precision-heading{max-width:calc(100% - 264px)}}
+
+@media(max-height:650px) and (orientation:portrait){.precision-bottom{gap:3px;padding:6px}.precision-bottom p{min-height:0;font-size:12px}.precision-explanation{font-size:10px}}

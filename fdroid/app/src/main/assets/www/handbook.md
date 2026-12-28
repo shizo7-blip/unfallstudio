@@ -105,6 +105,8 @@ Ein gekoppelter Anhänger folgt dem Zugfahrzeug. Er hat deshalb keine unabhängi
 
 ## 7. Einen Fahrweg zeichnen
 
+**Präzisionsmodus (besonders auf dem Smartphone):** Fahrzeug wählen und unter der Karte **Fahrweg präzise setzen** öffnen (auch im Menü **Strecke**). Die Vollbildkarte mit einem Finger unter das feste Fadenkreuz schieben; mit zwei Fingern oder +/− zoomen. **Startpunkt setzen** bzw. **Punkt hinzufügen** speichert die tatsächliche Kartenposition in der Mitte. Weitere Punkte genauso setzen. Einen vorhandenen WP im Auswahlfeld wählen und mit **WP übernehmen** korrigieren. Bei manueller Ausrichtung stellt **Front folgt Weg** die automatische Ausrichtung am Fahrweg wieder her. Vergrößerte Symbole dienen nur der Anzeige. **Fertig** verlässt die Karte; der Fahrweg bleibt gespeichert.
+
 1. Wähle das richtige Fahrzeug unter **Aktives Fahrzeug**.
 2. Drücke **Fahrweg zeichnen**. Bei vorhandenen Punkten heißt die Schaltfläche **Bewegungspunkte bearbeiten**.
 3. Setze den Startpunkt und danach die weiteren Punkte in Fahrtrichtung.
