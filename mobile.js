@@ -88,7 +88,7 @@ stage.addEventListener('pointermove',e=>{
  if(activePointers.size>=2&&gesture?.kind==='pinch'){const now=pinchState(),base=gesture.view;view=V.zoom(base,base.z*now.distance/gesture.distance,gesture.point);view.x+=now.point.x-gesture.point.x;view.y+=now.point.y-gesture.point.y}
  else if(gesture?.kind==='pan'){const now=localPoint(e);view={...gesture.view,x:gesture.view.x+now.x-gesture.point.x,y:gesture.view.y+now.y-gesture.point.y}}paintView();
 },{capture:true});
-function releasePointer(e){if(!activePointers.has(e.pointerId))return;activePointers.delete(e.pointerId);if(gestureConsumed){stop(e);if(activePointers.size===1){const point=[...activePointers.values()][0];gesture={kind:'pan',point,view:{...view}}}if(!activePointers.size){gesture=null;preGestureVehicles=null;gestureConsumed=false;drag=null;sync();render()}}else if(!activePointers.size){gesture=null;preGestureVehicles=null}}
+function releasePointer(e){if(e.target.closest('.precision-tools,.viewport-tools')){activePointers.delete(e.pointerId);if(!activePointers.size){gesture=null;gestureConsumed=false;preGestureVehicles=null;drag=null}return}if(!activePointers.has(e.pointerId))return;activePointers.delete(e.pointerId);if(gestureConsumed){stop(e);if(activePointers.size===1){const point=[...activePointers.values()][0];gesture={kind:'pan',point,view:{...view}}}if(!activePointers.size){gesture=null;preGestureVehicles=null;gestureConsumed=false;drag=null;sync();render()}}else if(!activePointers.size){gesture=null;preGestureVehicles=null}}
 stage.addEventListener('lostpointercapture',e=>{if(activePointers.has(e.pointerId))releasePointer(e)},{capture:true});
 stage.addEventListener('pointerup',releasePointer,{capture:true});stage.addEventListener('pointercancel',releasePointer,{capture:true});
 // Fit after a map, a responsive layout or a fullscreen change. No viewport state is saved in the project.
@@ -163,7 +163,9 @@ function precisionCommit(){
 $('precisionPoint').onchange=()=>{
  if(!precisionRoute)return;precisionRoute.point=$('precisionPoint').value;const v=current(),points=getMotion().waypoints(v),p=precisionRoute.point==='append'?points.at(-1):points.find(a=>a.number===Number(precisionRoute.point));if(p){routeIndex=p.segment;seek(p.t);precisionCenter(p.p)}precisionRefresh();
 };
-$('precisionSet').onclick=precisionCommit;
+let precisionTouchCommitAt=-Infinity;
+$('precisionSet').addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!precisionRoute)return;e.preventDefault();precisionTouchCommitAt=performance.now();precisionCommit()});
+$('precisionSet').onclick=e=>{if(e.detail!==0&&performance.now()-precisionTouchCommitAt<700)return;precisionCommit()};
 $('precisionDone').onclick=leaveMap;
 $('precisionAlign').onclick=()=>{if(!precisionRoute||!current())return;const v=current();delete v.orientationMode;v.auto=true;seek(time);persist();$('precisionHint').textContent='Fahrzeugfront folgt jetzt automatisch dem Fahrweg.'};
 const precisionMapEntry=document.createElement('button');precisionMapEntry.id='precisionRouteMap';precisionMapEntry.type='button';precisionMapEntry.textContent='⊕ Fahrweg präzise';document.querySelector('.map-edit-tools').append(precisionMapEntry);precisionMapEntry.onclick=openPrecisionRoute;precisionMapEntry.disabled=true;

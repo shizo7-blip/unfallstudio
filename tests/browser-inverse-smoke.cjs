@@ -182,19 +182,19 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    };
    await dragAim(35,-25);assert.equal(await routeState(),before);
    const startAim=await page.evaluate(()=>({...precisionRoute.anchor}));assert.ok(startAim.x<.5&&startAim.y>.5);
-   await press(page.locator('#precisionSet'));assert.ok(await page.evaluate(()=>current().routeStarted));
+   await press(page.locator('#precisionSet'));await page.waitForFunction(()=>current().routeStarted,{},{timeout:5000}).catch(async e=>{throw Error('Start confirmation: '+JSON.stringify(await page.evaluate(()=>({hint:$('precisionHint').textContent,active:[...activePointers],anchor:precisionRoute?.anchor,point:precisionRoute?.point})))+' '+e.message)});
    const start=await page.evaluate(()=>({...current().keys[0]}));assert.ok(Math.abs(start.x-startAim.x*1200)<1e-6&&Math.abs(start.y-startAim.y*800)<1e-6);
    const beforeZoom=await routeState(),oldZoom=await page.evaluate(()=>view.z);
    if(touch){const cdp=await context.newCDPSession(page);const {x,y}=aim;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-25,y,id:1},{x:x+25,y,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-65,y,id:1},{x:x+65,y,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
    else await press(page.locator('#zoomIn'));
    assert.ok(await page.evaluate(old=>view.z>old,oldZoom));assert.equal(await routeState(),beforeZoom);
    await dragAim(-65,-25);await press(page.locator('#precisionSet'));
-   assert.equal(await page.evaluate(()=>getMotion().waypoints(current()).length),2);
+   await page.waitForFunction(()=>getMotion().waypoints(current()).length===2,{},{timeout:5000});
    const course=await page.evaluate(()=>{const v=current(),a=v.keys[0],b=v.keys[1];return Math.abs(UnfallMotion.delta(pose(v,0).a,Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI))});
    assert.ok(course<1e-6,'vehicle front follows route tangent');
    await page.locator('#precisionPoint').selectOption('1');await dragAim(20,15);
    const revised=await page.evaluate(()=>({...precisionRoute.anchor}));await press(page.locator('#precisionSet'));
-   assert.ok(await page.evaluate(({x,y})=>Math.abs(current().keys[0].x-x*state.w)<1e-6&&Math.abs(current().keys[0].y-y*state.h)<1e-6,revised));
+   await page.waitForFunction(({x,y})=>Math.abs(current().keys[0].x-x*state.w)<1e-6&&Math.abs(current().keys[0].y-y*state.h)<1e-6,revised,{timeout:5000});
    const corrected=await routeState();await press(page.locator('#zoomFit'));assert.ok(await page.locator('#precisionCrosshair').isVisible());assert.equal(await routeState(),corrected);
    if(touch){for(const size of [{width:320,height:568},{width:851,height:393}]){await page.setViewportSize(size);await page.waitForFunction(()=>stage.clientWidth===innerWidth&&stage.clientHeight===innerHeight);assert.ok(await layoutSafe());}await page.setViewportSize(viewport);}
    await press(page.locator('#precisionDone'));assert.ok(await page.locator('#precisionCrosshair').isHidden());assert.ok(await dock.isVisible());assert.equal(await routeState(),corrected);
