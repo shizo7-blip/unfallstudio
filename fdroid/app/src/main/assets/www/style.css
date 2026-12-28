@@ -129,3 +129,9 @@ body{background:radial-gradient(ellipse at 10% 0,#e3f0ed 0,transparent 45%),#f1f
 #roadFocusDialog button[aria-pressed="true"]{background:#176d5b;color:white}
 .road-focus-badge{position:absolute;bottom:12px;left:12px;z-index:5;min-height:44px;background:#fff;color:#173c32;border:1px solid #176d5b;font-weight:600;box-shadow:0 2px 6px #0002}
 .road-focus-badge[hidden]{display:none}
+
+.lanes-dialog label{display:block;margin:8px 0}
+.lanes-dialog input,.lanes-dialog select{width:100%;min-height:44px;font-size:16px;padding:8px;border:1px solid #c6d6dc;border-radius:8px;background:white}
+.lanes-dialog #laneDraftPanel{padding:10px;border:1px solid #d5e0e4;background:#fff;border-radius:10px;margin-bottom:10px}
+.lanes-dialog #laneFocus[aria-pressed="true"]{background:#176d5b;color:white}
+.lanes-dialog #laneRouteSummary{overflow-wrap:anywhere}
