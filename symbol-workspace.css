@@ -59,3 +59,7 @@ body.symbol-workspace-ready .quick-workspace-tools{display:flex!important;flex-w
 @media(max-height:500px) and (orientation:landscape){.symbol-workspace-ready[data-mobile-panel=scene] .stage:not(.map-expanded){height:58dvh;min-height:180px}.symbol-workspace-ready .scale-scan-body .sight-map canvas{height:155px}.symbol-workspace-ready .scale-scan-footer{display:flex;align-items:center;gap:10px}.symbol-workspace-ready .scale-scan-footer #scaleScanApply{width:auto;flex:1}.symbol-workspace-ready .scale-scan-footer .scale-scan-confirm{margin:0;flex:1}}
 .symbol-workspace-ready #precisionRouteOpen.workspace-icon{width:44px;min-height:44px;margin:0}
 .symbol-workspace-ready .workspace-icon:focus-visible{outline:3px solid #47a89c;outline-offset:2px}
+/* Analysis and export are already available from the categorized menu. */
+.symbol-workspace-ready .quick-workspace-tools>#physicsLabButton,
+.symbol-workspace-ready .quick-workspace-tools>#inverseCrashButton,
+.symbol-workspace-ready .quick-workspace-tools>.toolbar-menu{display:none!important}

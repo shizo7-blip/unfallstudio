@@ -56,7 +56,8 @@ const options=uiNode('<details class="scale-scan-options" open><summary>Erkennun
 // Controls remain reachable without scrolling past the fixed confirmation.
 const status=$('scaleScanStatus');status.after(options);
 for(const node of [$('scaleScanSearch').parentElement,$('scaleScanCandidates').closest('label'),$('scaleScanManual').parentElement,$('scaleScanAdjust'),$('scaleScanValue').closest('.sight-settings')])options.append(node);
-body.querySelectorAll('.sight-note').forEach(p=>{if(p!==status){const fold=uiNode('<details class="scale-scan-hint"><summary>Hinweis</summary></details>');p.before(fold);fold.append(p)}});
+const hints=uiNode('<details class="scale-scan-hint"><summary>Hinweise zur Prüfung</summary></details>');
+body.querySelectorAll('.sight-note').forEach(p=>{if(p!==status)hints.append(p)});body.append(hints);
 const opened=new MutationObserver(()=>{if(d.open){body.scrollTop=0;options.open=true}});opened.observe(d,{attributes:true,attributeFilter:['open']});
 document.body.classList.add('symbol-workspace-ready');
 })();
