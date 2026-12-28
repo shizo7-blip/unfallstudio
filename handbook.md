@@ -299,7 +299,7 @@ Ein ausgeblendetes Element ist nicht gelöscht. Bei Fotos muss zusätzlich das e
 
 **Bewegungspunkte einblenden** macht die Punkte des ausgewählten Fahrzeugs sichtbar. In der Szene steht außerdem, wie viele Punkte gespeichert sind.
 
-Die Fahrzeugabmessungen, Fahrwege und Exporte bleiben maßstäblich. Kleine Fahrzeuge werden auf dem Bildschirm automatisch als vergrößerte, ausdrücklich gekennzeichnete Modelle dargestellt. Bei überlappenden Symbolen zeigt eine Linie die tatsächliche Position. Unter Kartenlegende lässt sich diese Anzeigehilfe abschalten.
+Die Fahrzeugabmessungen, Fahrwege und Exporte bleiben maßstäblich. Kleine Fahrzeuge werden auf dem Bildschirm automatisch als vergrößerte, ausdrücklich gekennzeichnete Modelle dargestellt. Alle Draufsichten bleiben an ihrer tatsächlichen Position und in ihrer Ausrichtung. Bei Überdeckung heranzoomen oder das gewünschte Fahrzeug in der Beteiligtenliste wählen.
 
 ## 17. Messen, Verkehrszeichen und Licht
 
@@ -374,7 +374,7 @@ Unter der Karte bei „Abspieltempo (auch Export)“ 0,25×, 0,5×, 1×, 2×, 4�
 
 Unter „Bewegung“ den Abschnitt „Seitlichen Anstoß darstellen“ öffnen. Als schiebendes Fahrzeug den Traktor, als verschobenes Fahrzeug den Kombi und als Richtung „Nach links auf der Karte“ wählen. „Seitliches Schieben aktivieren“ drücken. Der Kombi wird ab tatsächlichem Kontakt nur in dieser Kartenrichtung verschoben. Seine Ausrichtung und gespeicherten Wegpunkte bleiben bestehen. Mit „Vorgegebenen Fahrweg verwenden“ die abgeleitete Verschiebung ausschalten. Änderungen sind rückgängig machbar.
 
-Diese Funktion zeichnet eine schematische Bewegung, keine sachverständige Kollisionsphysik. Vergrößerte Symbole dürfen nicht als Kontaktumrisse verwendet werden. Deshalb erscheinen Fahrzeuge im Anstoßmodus in tatsächlicher Größe. Mit „Anstoß auf der Karte vergrößern“ den Bereich untersuchen. Erscheint „Kein Kontakt“, berühren sich die tatsächlichen Fahrzeugumrisse im eingestellten Zeitfenster nicht: Maßstab, Fahrzeugabmessungen, Kollisionszeit und Fahrwege prüfen. Eine Symbolüberdeckung allein löst kein Schieben aus.
+Diese Funktion zeichnet eine schematische Bewegung, keine sachverständige Kollisionsphysik. Vergrößerte Symbole dürfen nicht als Kontaktumrisse verwendet werden. Auch beim Anstoß bleiben Draufsichten sichtbar; für tatsächliche Größen und Kontaktumrisse heranzoomen. Mit „Anstoß auf der Karte vergrößern“ den Bereich untersuchen. Erscheint „Kein Kontakt“, berühren sich die tatsächlichen Fahrzeugumrisse im eingestellten Zeitfenster nicht: Maßstab, Fahrzeugabmessungen, Kollisionszeit und Fahrwege prüfen. Eine Symbolüberdeckung allein löst kein Schieben aus.
 
 ### Straßenfokus (Arbeitsansicht)
 
@@ -389,3 +389,6 @@ Karte → Fahrstreifennetz. „Neue Spur“ wählen und die Fahrspurmitte in Fah
 Screenshot einer senkrechten Google-Maps-Draufsicht mit lesbarem Maßstabsbalken laden. Über „Maßstab erkennen“ oder Karte → Maßstab aus Screenshot erkennen sucht die App unten im Bild nach Balken und liest lokal einfache Zahlen sowie m, km, ft oder mi. Ganzes Bild suchen, Vorschläge wählen und vergrößern. Unklare Beschriftung manuell eingeben; bei Bedarf Endpunkte selbst setzen oder in Quellpixel-Schritten korrigieren. Balkenenden, Wert und Einheit im Original prüfen; erst bestätigen und übernehmen. Das Verhältnis wird auf die gespeicherten Kartenpixel umgerechnet (auch bei Import-Verkleinerung), nicht auf Displaypixel. Der bestätigte Nachweis wird mit dem Projekt gespeichert; erneute Kalibrierung ersetzt ihn. Bei schräger 3D-Ansicht nicht verwenden; bei fehlendem Balken bekannte Strecke messen. Unsichere Erkennung wird nicht automatisch übernommen. Vergleich mit bekannter Strecke empfohlen; Änderungen können Fahrzeugmaße und Fahrzeiten beeinflussen.
 
 Google-Maps-Doppelskala: Bei gemeinsamem rechten Ende und zwei links/innen versetzten senkrechten Startstrichen werden die untere und obere Skala getrennt ausgewertet. Stimmen beide daraus berechneten Maßstäbe überein, wird der metrische Vorschlag bevorzugt. Andernfalls Wert und zugehörige Endpunkte selbst prüfen.
+
+### Pkw-Katalog
+Unter **Fahrzeug → Pkw-Katalog** nach Hersteller, Modell oder Baureihe suchen und die Draufsicht antippen. Die Referenzmaße werden für die Kartenskalierung übernommen. Der ausbaufähige Offline-Katalog umfasst derzeit 18 Modell-/Karosserievarianten; die Zeichnungen sind schematisch, nicht forensisch vermessene Konturen. Die Maßquelle steht im Katalog.

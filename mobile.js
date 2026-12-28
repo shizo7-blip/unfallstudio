@@ -26,18 +26,22 @@ function fitView(){const {w,h,cw,ch}=bounds();if(w&&h&&cw&&ch){view=V.fit(w,h,cw
 function localPoint(e){const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 // A separate device-resolution canvas keeps small vehicles legible without touching the map raster or export.
 const previewCanvas=document.createElement('canvas');previewCanvas.id='vehiclePreviewCanvas';previewCanvas.setAttribute('aria-hidden','true');stage.append(previewCanvas);
-const previewNotice=document.createElement('span');previewNotice.id='vehiclePreviewNotice';previewNotice.hidden=true;previewNotice.textContent='Vergrößerte Fahrzeugsymbole · nicht maßstäblich';stage.append(previewNotice);
+const previewNotice=document.createElement('span');previewNotice.id='vehiclePreviewNotice';previewNotice.hidden=true;previewNotice.textContent='Draufsichten vergrößert · nicht maßstäblich';stage.append(previewNotice);
 let previewLayout=[];
 function drawVehiclePreview(model,t,edit){const r=stage.getBoundingClientRect(),map=c.getBoundingClientRect(),w=stage.clientWidth,h=stage.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1);if(!w||!h)return;
  const W=Math.round(w*dpr),H=Math.round(h*dpr);if(previewCanvas.width!==W||previewCanvas.height!==H){previewCanvas.width=W;previewCanvas.height=H;}const g=previewCanvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);previewLayout=[];previewCanvas.dataset.count='0';previewNotice.hidden=true;
- if(!UnfallPhotos.layer(state,'vehicles')||!UnfallPhotos.layer(state,'vehicleSymbols'))return;
- const rect={x:map.left-r.left-stage.clientLeft,y:map.top-r.top-stage.clientTop,width:map.width,height:map.height};previewLayout=UnfallVisibility.previewLayout(state,model,t,rect,{width:w,height:h});previewNotice.hidden=!previewLayout.some(p=>p.enlarged);previewNotice.textContent=previewLayout.some(p=>Math.hypot(p.x-p.anchorX,p.y-p.anchorY)>=1)?'Vergrößerte Symbole · Linie zeigt tatsächliche Position':'Vergrößerte Fahrzeugsymbole · nicht maßstäblich';previewCanvas.dataset.count=String(previewLayout.length);
- // Leaders point to true positions. Actual geometry remains on the original map canvas.
- for(const p of previewLayout){if(Math.hypot(p.x-p.anchorX,p.y-p.anchorY)<1)continue;g.lineWidth=3;g.strokeStyle='#fffffff0';g.beginPath();g.moveTo(p.anchorX,p.anchorY);g.lineTo(p.x,p.y);g.stroke();g.lineWidth=1.5;g.strokeStyle='#173b49';g.stroke();g.fillStyle='#173b49';g.beginPath();g.arc(p.anchorX,p.anchorY,2.5,0,7);g.fill();}
- for(const p of previewLayout){const v={...p.vehicle,l:p.l,w:p.w},at={x:p.x,y:p.y,a:p.pose.a};if(p.enlarged){g.save();g.translate(at.x,at.y);g.rotate(at.a*Math.PI/180);g.fillStyle='#ffffffed';g.strokeStyle=edit&&v.id===selected?'#176d5b':'#5c797e';g.lineWidth=edit&&v.id===selected?2:1;g.beginPath();g.roundRect(-v.l/2-3,-v.w/2-3,v.l+6,v.w+6,4);g.fill();g.stroke();g.restore();}vehicle(g,v,at,t);if(UnfallPhotos.layer(state,'vehicleLights'))UnfallTraffic.drawLights(g,v,at,t);}
+ if(!UnfallPhotos.layer(state,'vehicles'))return;
+ const rect={x:map.left-r.left-stage.clientLeft,y:map.top-r.top-stage.clientTop,width:map.width,height:map.height};previewLayout=UnfallVisibility.previewLayout(state,model,t,rect,{width:w,height:h});
+ // Selected vehicle is drawn last if actual positions overlap.
+ if(edit)previewLayout.sort((a,b)=>Number(a.id===selected)-Number(b.id===selected));
+ previewNotice.hidden=!previewLayout.some(p=>p.enlarged);previewCanvas.dataset.count=String(previewLayout.length);
+ for(const p of previewLayout){const v={...p.vehicle,l:p.l,w:p.w},at={x:p.x,y:p.y,a:p.pose.a};
+  if(p.enlarged&&edit&&v.id===selected){g.save();g.translate(at.x,at.y);g.rotate(at.a*Math.PI/180);g.strokeStyle='#176d5b';g.lineWidth=1.5;g.setLineDash([4,3]);g.strokeRect(-v.l/2-3,-v.w/2-3,v.l+6,v.w+6);g.restore();}
+  vehicle(g,v,at,t);if(UnfallPhotos.layer(state,'vehicleLights'))UnfallTraffic.drawLights(g,v,at,t);}
+
 }
 function pickPreviewVehicle(e){const r=stage.getBoundingClientRect();return UnfallVisibility.pickPreview(previewLayout,e.clientX-r.left-stage.clientLeft,e.clientY-r.top-stage.clientTop);}
-function revealNewVehicle(id){showPanel('scene');stage.scrollIntoView({block:'center'});requestAnimationFrame(()=>requestAnimationFrame(()=>{if(current()?.id!==id||recording)return;fitView();status('Fahrzeuge in der Kartenübersicht sichtbar. Mit „Fahrweg präzise setzen“ die Startposition und den Fahrweg festlegen. Vergrößerte Symbole sind nur eine Anzeigehilfe.');}));}
+function revealNewVehicle(id){showPanel('scene');stage.scrollIntoView({block:'center'});requestAnimationFrame(()=>requestAnimationFrame(()=>{if(current()?.id!==id||recording)return;fitView();status('Fahrzeuge in der Kartenübersicht sichtbar. Mit „Fahrweg präzise setzen“ die Startposition und den Fahrweg festlegen. Draufsichten bleiben an der tatsächlichen Fahrzeugposition; bei kleinem Maßstab werden sie lesbar vergrößert.');}));}
 function zoomAt(factor){const {w,h}=bounds();view=V.zoom(view,view.z*factor,{x:w/2,y:h/2});paintView()}
 $('zoomIn').onclick=()=>zoomAt(1.4);$('zoomOut').onclick=()=>zoomAt(1/1.4);$('zoomFit').onclick=fitView;
 $('panView').onclick=()=>{pan=!pan;$('panView').setAttribute('aria-pressed',String(pan));$('panView').textContent=pan?'✓ Verschieben':'✋ Verschieben';stage.classList.toggle('pan-mode',pan);updateMapExit()};
