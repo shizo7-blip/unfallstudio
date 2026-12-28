@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.symbol-workspace-ready .workspace-icon{position:relative;font-size:0!important;line-height:1!important;letter-spacing:0!important;min-width:44px;width:44px;min-height:44px;height:44px;flex:0 0 44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;gap:0;margin:0}
+.symbol-workspace-ready .workspace-icon::before{content:"";display:block;width:24px;height:24px;flex:none;background:currentColor;mask:var(--workspace-icon) center/contain no-repeat;-webkit-mask:var(--workspace-icon) center/contain no-repeat}
+.symbol-workspace-ready .workspace-icon::after{content:none!important}
+.symbol-workspace-ready .workspace-icon[hidden]{display:none!important}
+body.symbol-workspace-ready .quick-workspace-tools{display:flex!important;flex-wrap:wrap;gap:5px;align-items:center;padding:0 0 7px;min-height:48px}
+.quick-workspace-tools #demo,.quick-workspace-tools #png,.quick-workspace-tools #dimensions{display:none!important}
+.quick-workspace-tools .quick-scale-state{display:inline-block!important;font-size:12px;font-weight:650;color:#9a5420;white-space:nowrap;margin:0 0 0 auto;padding:0 4px}
+.quick-workspace-tools .quick-scale-state.calibrated{color:#176d5b}
+.symbol-workspace-ready .viewport-tools{left:8px;top:8px;right:8px;gap:5px}
+.symbol-workspace-ready .stagehint{display:none}
+.symbol-workspace-ready .playback-heading{display:none}
+.symbol-workspace-ready .playback-panel{padding:7px 9px;margin-top:7px;border-radius:10px}
+.symbol-workspace-ready .playback-panel .transport{display:flex;flex-wrap:nowrap;gap:7px;align-items:center;justify-content:flex-start}
+.symbol-workspace-ready .playback-panel .transport #play,.symbol-workspace-ready .playback-panel .transport #showVehicles{min-width:44px;flex:0 0 44px;order:0}
+.symbol-workspace-ready .transport #clock{margin-left:auto;font-size:18px}
+.symbol-workspace-ready .playback-panel #timeline{margin:0;min-height:36px}
+.symbol-workspace-ready .compact-time-settings summary,.symbol-workspace-ready .timeline-points summary{padding:4px 0;min-height:32px;font-size:13px;font-weight:600}
+.compact-time-settings>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.symbol-workspace-ready .scene-context{padding:7px 0}
+.symbol-workspace-ready .scene-context .scene-selection{flex-basis:100%}
+.symbol-workspace-ready .scene-context .scene-selection label{flex-direction:row;align-items:center;font-size:12px;gap:6px;min-width:0}
+.symbol-workspace-ready .scene-context .scene-selection label select{width:auto;flex:1}
+.symbol-workspace-ready .scene-context .scene-selection button{align-self:center}
+.symbol-workspace-ready .scene-context #waypointSummary{font-size:12px;min-width:0}
+.symbol-workspace-ready .tile-menu-grid>button{min-height:60px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:8px;font-size:13px}
+.symbol-workspace-ready .tile-menu-grid>button .tile-icon{width:30px;height:30px;padding:5px}
+.symbol-workspace-ready .header-actions button{color:#e2eeeb}
+.symbol-workspace-ready .brand span{display:none}
+.symbol-workspace-ready .development-note{font-size:12px;margin:6px 0;padding:6px 8px}
+.symbol-workspace-ready .map-exit-control.workspace-icon{border:2px solid white;position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:16px}
+.symbol-workspace-ready .scale-scan-dialog[open]{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:94dvh}
+.scale-scan-dialog>.sight-head{position:static;flex:none;padding:6px 12px}
+.scale-scan-body{padding:8px 12px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.scale-scan-body .sight-map canvas{height:clamp(150px,34dvh,350px)}
+.scale-scan-body #scaleScanStatus{margin:5px 0 8px}
+.scale-scan-body .sight-actions{gap:5px;align-items:center;margin:5px 0}
+.scale-scan-body .sight-actions .workspace-icon{flex:0 0 44px;min-width:44px}
+.scale-scan-body .scale-scan-hint{margin:5px 0;padding:0 8px}
+.scale-scan-body .scale-scan-hint summary,.scale-scan-options summary{min-height:32px;padding:4px 0;font-size:13px}
+.scale-scan-body .scale-scan-options{padding:5px 8px;margin:7px 0}
+.scale-scan-footer{flex:none;padding:6px 12px max(7px,env(safe-area-inset-bottom));border-top:1px solid #c5d6d8;background:#fff;box-shadow:0 -4px 16px #173a4619}
+.scale-scan-dialog .scale-scan-footer .scale-scan-confirm{display:flex;align-items:center;gap:8px;font-size:14px;min-height:40px;padding:0;margin:0 0 5px}
+.scale-scan-confirm input{flex:none}
+.scale-scan-footer #scaleScanApply{margin:0;min-height:46px;font-weight:700}
+@media(max-width:900px){
+ .symbol-workspace-ready header{min-height:50px;padding:4px 10px}
+ .symbol-workspace-ready main{padding:5px}
+ .symbol-workspace-ready .workspace{padding:5px;border-radius:10px}
+ .symbol-workspace-ready[data-mobile-panel=scene] .stage:not(.map-expanded){height:clamp(260px,56dvh,570px)}
+ .symbol-workspace-ready:not([data-mobile-panel=scene]) .stage:not(.map-expanded){height:clamp(165px,27dvh,280px)}
+ .symbol-workspace-ready .classic-menu>button{min-height:54px}
+ .symbol-workspace-ready{--dock-height:68px!important}
+ .symbol-workspace-ready .tile-menu-grid{gap:6px}
+ .symbol-workspace-ready .tile-menu-grid>button{min-height:60px}
+ .symbol-workspace-ready .quick-scale-state{flex:1 1 auto;text-align:right}
+}
+@media(max-width:600px){.symbol-workspace-ready .scale-scan-dialog[open]{max-height:100dvh;height:100dvh}}
+@media(max-height:500px) and (orientation:landscape){.symbol-workspace-ready[data-mobile-panel=scene] .stage:not(.map-expanded){height:58dvh;min-height:180px}.symbol-workspace-ready .scale-scan-body .sight-map canvas{height:155px}.symbol-workspace-ready .scale-scan-footer{display:flex;align-items:center;gap:10px}.symbol-workspace-ready .scale-scan-footer #scaleScanApply{width:auto;flex:1}.symbol-workspace-ready .scale-scan-footer .scale-scan-confirm{margin:0;flex:1}}
+.symbol-workspace-ready #precisionRouteOpen.workspace-icon{width:44px;min-height:44px;margin:0}
+.symbol-workspace-ready .workspace-icon:focus-visible{outline:3px solid #47a89c;outline-offset:2px}
