@@ -165,9 +165,21 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    // Screen overlay is separate from the map's original pixels, also during playback and after reload.
    const painted=await page.evaluate(()=>{render(ctx,time,false);const g=previewCanvas.getContext('2d'),d=previewCanvas.width/stage.clientWidth;return previewLayout.map(p=>g.getImageData(Math.round(p.x*d),Math.round(p.y*d),1,1).data[3]);});assert.ok(painted.every(a=>a>0));
    await page.locator('#canvas').scrollIntoViewIfNeeded();const clickProxy=await page.evaluate(()=>{const p=previewLayout.find(p=>p.id!==selected),r=stage.getBoundingClientRect();return {x:r.left+stage.clientLeft+p.x,y:r.top+stage.clientTop+p.y,id:p.id};});if(touch)await page.touchscreen.tap(clickProxy.x,clickProxy.y);else await page.mouse.click(clickProxy.x,clickProxy.y);assert.equal(await page.evaluate(()=>selected),clickProxy.id);
+   // Side-impact and legacy toggles must not turn a vehicle into a point.
+   const centred=await page.evaluate(()=>{state.layers={...state.layers,vehicleSymbols:false,positionMarkers:true};render(ctx,time,false);const g=previewCanvas.getContext('2d'),d=previewCanvas.width/stage.clientWidth;return previewLayout.map(p=>({centered:p.x===p.anchorX&&p.y===p.anchorY,visible:g.getImageData(Math.round(p.x*d),Math.round(p.y*d),1,1).data[3]>0}));});assert.equal(centred.length,2);assert.ok(centred.every(p=>p.centered&&p.visible));
    await page.evaluate(()=>{state.layers={...state.layers,vehicles:false};render();});assert.equal(await page.locator('#vehiclePreviewCanvas').getAttribute('data-count'),'0');
    await page.evaluate(()=>{$('showVehicles').click();});await page.waitForFunction(()=>previewLayout.length===2);await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.vehicles.length===2&&previewLayout.length===2);
    console.log('1:3000 scale: delete/re-add, overview/reset, distinct real vehicle symbols, selection, playback and reload preserve physical dimensions');
+   // The offline make/model catalog inserts a drawn model with metric reference dimensions.
+   await menu('vehicle','models');await page.locator('#carModelDialog').waitFor({state:'visible'});
+   await page.locator('#carModelBrand').selectOption('Volkswagen');await page.locator('#carModelSearch').fill('Golf VIII');
+   assert.equal(await page.locator('#carModelResults button').count(),1);
+   await page.locator('[data-model-id="vw-golf-8"]').click();
+   await page.waitForFunction(()=>current()?.modelId==='vw-golf-8'&&previewLayout.some(p=>p.id===current().id));
+   assert.deepEqual(await page.evaluate(()=>[current().lengthMeters,current().widthMeters]),[4.284,1.789]);
+   assert.equal(await page.locator('#carModelDialog').isVisible(),false);
+   await page.reload({waitUntil:'load'});await page.waitForFunction(()=>state.vehicles.some(v=>v.modelId==='vw-golf-8'));
+   console.log('Make/model catalog: filter, select, scaled drawing and persistence');
    // Precision editing: one-handed pan, pinch, fixed crosshair, exact commits and no geometry changes from navigation.
    await page.evaluate(async()=>{await load({version:1,duration:10,w:1200,h:800,map:null,vehicles:[{id:'precise-car',type:'car',label:'Präzisionstest',l:60,w:30,color:'#3c80ac',auto:true,pathMode:'smooth',routeStarted:false,keys:[{t:0,x:600,y:400,a:0}]}],collisions:false});persist();});
    assert.ok(await page.locator('#precisionRouteOpen').isEnabled());
