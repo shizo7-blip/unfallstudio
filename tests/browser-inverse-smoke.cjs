@@ -172,7 +172,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    console.log('1:3000 scale: delete/re-add, overview/reset, distinct real vehicle symbols, selection, playback and reload preserve physical dimensions');
    // The offline make/model catalog inserts a drawn model with metric reference dimensions.
    await menu('vehicle','models');await page.locator('#carModelDialog').waitFor({state:'visible'});
-   await page.locator('#carModelBrand').selectOption('Volkswagen');await page.locator('#carModelSearch').fill('Golf VIII');
+   await page.locator('#carModelBrand').selectOption('Volkswagen');await page.locator('#carModelBody').selectOption('Kombi');await page.locator('#carModelSearch').fill('Golf');assert.equal(await page.locator('#carModelResults button').count(),1);await page.locator('#carModelBody').selectOption('Schrägheck');await page.locator('#carModelSearch').fill('Golf VIII');
    assert.equal(await page.locator('#carModelResults button').count(),1);
    await page.locator('[data-model-id="vw-golf-8"]').click();
    await page.waitForFunction(()=>current()?.modelId==='vw-golf-8'&&previewLayout.some(p=>p.id===current().id));
