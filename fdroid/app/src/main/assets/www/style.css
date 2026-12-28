@@ -93,3 +93,15 @@ body{background:radial-gradient(ellipse at 10% 0,#e3f0ed 0,transparent 45%),#f1f
 @media(max-height:500px) and (orientation:landscape){.precision-bottom{max-width:240px;left:auto;right:8px}.stage.precision-route .viewport-tools{flex-direction:column;right:auto}.precision-heading{max-width:calc(100% - 264px)}}
 
 @media(max-height:650px) and (orientation:portrait){.precision-bottom{gap:3px;padding:6px}.precision-bottom p{min-height:0;font-size:12px}.precision-explanation{font-size:10px}}
+
+/* Synchronized motion diagram. Screen presentation only; scene geometry is unchanged. */
+.time-distance-panel{border:1px solid #cadbd9;border-radius:14px;background:#fff;margin:12px 0;padding:12px;min-width:0;scroll-margin-top:14px}
+.time-distance-panel summary{font-weight:700;font-size:16px;cursor:pointer;padding:7px 0;min-height:44px}
+#timeDistanceButton{min-height:44px;white-space:nowrap;font-size:13px;font-weight:650}
+.td-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.td-controls label{font-size:13px;margin:0;min-width:0}.td-controls select{width:100%;min-height:46px;font-size:14px}
+.td-vehicles{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto;margin:8px 0}.td-vehicles label{display:flex;align-items:center;gap:5px;border:1px solid #d5e1e2;padding:6px 9px;border-radius:8px;min-height:44px;cursor:pointer;margin:0;font-size:13px;overflow-wrap:anywhere;max-width:100%}.td-vehicles input{width:20px;height:20px;flex:none;margin:0}.td-swatch{display:block;width:11px;height:11px;border-radius:50%;flex:none}
+.td-graph{border:1px solid #d9e3e5;border-radius:9px;overflow:hidden}.td-graph canvas{width:100%;height:clamp(220px,32dvh,350px);display:block;touch-action:pan-y;cursor:crosshair}
+.td-time{display:flex;align-items:center;gap:8px;margin:8px 0}.td-time output{min-width:68px;font-size:17px;font-weight:700;white-space:nowrap;color:#193e4d}.td-time input{min-width:0;flex:1;min-height:44px}.td-time button,#tdCsv{min-height:44px;font-size:14px}
+.td-readout{display:grid;gap:5px;margin:6px 0}.td-readout>div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f2f6f7;border-radius:5px;padding:6px;font-size:13px}.td-readout span{padding-left:6px;overflow-wrap:anywhere;min-width:0}.td-readout strong{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.td-contacts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.td-contacts>strong{flex-basis:100%;font-size:13px;color:#a14722}.td-contacts button{min-height:44px;font-size:13px}
+@media(max-width:540px){.time-distance-panel{padding:9px}.td-controls{grid-template-columns:1fr}.td-readout>div{font-size:12px}.td-time{flex-wrap:wrap}.td-time button{min-width:96px}.playback-heading{flex-wrap:wrap;align-items:center}.td-graph canvas{height:240px}}
