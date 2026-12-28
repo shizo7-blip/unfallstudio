@@ -265,6 +265,14 @@ Die Gebäude haben generalisierte Formen. Gelände, Bäume, kleine Dachaufbauten
 
 Gebäudegrundrisse werden bis zur Modellhöhe als volle undurchsichtige Körper modelliert, andere Fahrzeuge als Quader mit typischen Höhen. Unter **Manuelle Sichthindernisse** können Hecken oder Mauern als Rechteck mit Höhe hinzugefügt werden: zwei Ecken antippen, kontrollieren, speichern. Verschieben und Zoomen verändern die gespeicherten Daten nicht. Hindernisse werden im Projekt gespeichert und bei einem Kartenbildwechsel wie die übrigen Positionen proportional angepasst; Maßstab und Lage anschließend prüfen. CSV enthält die Abtastungen, Blickannahmen und erkannte Hindernisse. Keine Aussage über Spiegel, Verglasung, Gelände, tatsächliche Aufmerksamkeit, Licht, Wetter oder nicht erfasste Hindernisse.
 
+### Hypothetischer Bremsvergleich (Vermeidbarkeitsanalyse)
+
+Öffne **Werkzeuge → Analyse → Vermeidbarkeitsanalyse** oder übernimm einen ersten freien Stichpunkt in der Sichtfeldanalyse aus dem vorgegebenen Fahrweg. Wähle zwei nicht gekoppelte Beteiligte, Ereigniszeit, Ausgangsgeschwindigkeit, Reaktionszeit und konstante Verzögerung. Mit **Tempo aus Fahrweg ableiten** wird das mittlere Szenentempo über bis zu 0,1 s vor dem Ereignis (bei Szenenbeginn danach) übernommen. Das ist keine reale Geschwindigkeitsmessung. Ereigniszeit, Sichtparameter und Tempoherkunft werden angezeigt und beim CSV-Export dokumentiert.
+
+Der hypothetische Verlauf von A folgt der unveränderten vorgegebenen Weggeometrie: während der Reaktion konstantes Ausgangstempo, danach konstante Verzögerung bis zum Stillstand. B folgt weiterhin dem vorgegebenen Fahrweg. Die ursprüngliche Szene bleibt unverändert. Vergleiche beide Verläufe in Karte, Tempo-Diagramm und Zeitachse. Überdeckungen der beiden rechteckigen Fahrzeugumrisse werden im maximal 0,025-s-Raster geprüft. Ereignis, Bremsbeginn, Stillstand und erste erkannte Überdeckung können direkt angesprungen werden. Bei unzureichendem Restweg wird die Variante nicht extrapoliert; außerhalb des Szenenfensters ist keine vollständige Prüfung möglich.
+
+Diese Auswertung ist auf zwei Beteiligte beschränkt und berücksichtigt weder andere Fahrzeuge noch feste Hindernisse, Lenk-/Ausweichvorgänge, reale Fahrzeugdynamik, Wetter, Gefälle oder tatsächliche Wahrnehmung. Ein fehlender Stichprobenkontakt beweist keine Unfallvermeidbarkeit. Kurze Kontakte können zwischen den Stichproben liegen; große Abtastschritte relativ zur Fahrzeuggröße werden gekennzeichnet.
+
 ## 14. Fahrerperspektive
 
 Wähle ein Fahrzeug und öffne **Fahrerperspektive**. Stelle bei Bedarf Augenhöhe, Sichtfeld und Blickrichtung ein. Mit dem Zeitregler kannst du einen bestimmten Moment betrachten; **Abspielen** zeigt die Bewegung.
