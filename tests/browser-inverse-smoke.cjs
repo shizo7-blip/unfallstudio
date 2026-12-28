@@ -273,6 +273,22 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    await menu('analysis','avoidance');assert.ok(await brakeDialog.isVisible());await page.locator('#avoidClose').click();
    await page.evaluate(()=>{delete state.metersPerPixel;seek(0)});await menu('analysis','avoidance');assert.match(await page.locator('#avoidStatus').innerText(),/maßstab/i);assert.ok(await page.locator('#avoidResults').isHidden());await page.locator('#avoidClose').click();
    console.log('Avoidance analysis: sight transfer, known stopping geometry, scenario-time chart, explicit re-calculation, CSV, read-only scene, missing scale passed; touch='+touch);
+   // Road focus: connected color selection, zoom, non-destructive display, original export and stale-map reset.
+   await page.evaluate(async()=>{const m=document.createElement('canvas');m.width=300;m.height=200;const g=m.getContext('2d');g.fillStyle='#387a39';g.fillRect(0,0,300,200);g.fillStyle='#888888';g.fillRect(0,80,300,40);g.fillRect(20,150,40,30);await load({version:1,duration:2,w:300,h:200,map:m.toDataURL(),vehicles:[],metersPerPixel:.1,collisions:false});});
+   const focusBefore=await page.evaluate(()=>JSON.stringify(state));
+   await menu('map','road-focus');const focusDialog=page.locator('#roadFocusDialog');await focusDialog.waitFor({state:'visible'});
+   const focusCanvas=page.locator('#roadFocusCanvas');await focusCanvas.scrollIntoViewIfNeeded();const fc=await focusCanvas.boundingBox();
+   if(touch)await page.touchscreen.tap(fc.x+fc.width*.5,fc.y+fc.height*.5);else await focusCanvas.click({position:{x:fc.width*.5,y:fc.height*.5}});
+   assert.match(await page.locator('#roadFocusStatus').innerText(),/20\.0 %/);assert.ok(await page.locator('#roadFocusApply').isDisabled());
+   await page.locator('#roadFocusZoomIn').click();assert.equal(await page.evaluate(()=>roadFocusDraft.zoom),2);await page.locator('#roadFocusZoomOut').click();
+   await page.locator('#roadFocusPreview').click();await page.locator('#roadFocusMode').selectOption('only');assert.ok(await page.locator('#roadFocusApply').isEnabled());
+   await page.locator('#roadFocusApply').click();assert.ok(await focusDialog.isHidden());await page.waitForFunction(()=>activeRoadFocus()!==null);
+   assert.equal(await page.evaluate(()=>JSON.stringify(state)),focusBefore);
+   const pixels=await page.evaluate(()=>{const a=document.createElement('canvas');a.width=300;a.height=200;render(a.getContext('2d'),0,false);return {screen:[...ctx.getImageData(30,160,1,1).data],export:[...a.getContext('2d').getImageData(30,160,1,1).data],road:[...ctx.getImageData(150,100,1,1).data]};});
+   assert.deepEqual(pixels.screen,[246,246,246,255]);assert.deepEqual(pixels.export,[136,136,136,255]);assert.notDeepEqual(pixels.road,pixels.screen);
+   await page.locator('#roadFocusBadge').click();assert.equal(await page.evaluate(()=>activeRoadFocus()),null);
+   await menu('map','road-focus');await page.locator('#roadFocusClose').click();assert.equal(await page.evaluate(()=>JSON.stringify(state)),focusBefore);
+   console.log('Road focus: connected selection, touch sample, zoom, original export and reset passed; touch='+touch);
    // Calibrated 3D scene, collision annotations, rotation, local photo projection and export.
    await page.evaluate(async()=>{const map=document.createElement('canvas');map.width=300;map.height=200;const g=map.getContext('2d');g.fillStyle='#b8c5bd';g.fillRect(0,0,300,200);g.fillStyle='#657777';g.fillRect(0,60,300,80);const car=(id,x,color,a,end)=>({id,type:'car',label:id,l:40,w:20,lengthMeters:4,widthMeters:2,color,routeStarted:true,keys:[{t:0,x,y:100,a},{t:2,x:end,y:100,a}]});await load({version:1,duration:2,w:300,h:200,map:map.toDataURL('image/png'),vehicles:[car('A',50,'#1989aa',0,130),car('B',170,'#b44b53',180,130)],metersPerPixel:.1,collisions:true});persist();});
    await menu('analysis','end-3d');const crash=page.locator('#crashSceneDialog');await crash.waitFor({state:'visible'});
