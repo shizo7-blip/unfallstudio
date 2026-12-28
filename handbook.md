@@ -259,6 +259,12 @@ Steht ein Fahrzeug schon beim Start in einem Gebäude, prüfe zuerst die Zuordnu
 
 Die Gebäude haben generalisierte Formen. Gelände, Bäume, kleine Dachaufbauten und reale Fassadentexturen sind nicht vollständig modelliert. Höhenkorrekturen sind manuelle Angaben und müssen geprüft werden.
 
+### Dynamische Sichtfeldanalyse
+
+Öffne **Werkzeuge → Analyse → Sichtfeldanalyse**. Eine kalibrierte Karte und zwei unabhängige Beteiligte sind erforderlich. Augen-/Referenzhöhe von A und B, Blickversatz relativ zur Fahrzeugrichtung und horizontalen Sichtsektor einstellen. Die Karte zeigt die modellierten Sichtlinien A → B und B → A. Zeitregler und farbige Sichtverläufe springen zur Szenenzeit. Die Schaltflächen für den ersten freien Stichpunkt beziehen sich auf das 0,1-s-Raster; sie sind kein Nachweis eines tatsächlichen Wahrnehmungszeitpunktes.
+
+Gebäudegrundrisse werden bis zur Modellhöhe als volle undurchsichtige Körper modelliert, andere Fahrzeuge als Quader mit typischen Höhen. Unter **Manuelle Sichthindernisse** können Hecken oder Mauern als Rechteck mit Höhe hinzugefügt werden: zwei Ecken antippen, kontrollieren, speichern. Verschieben und Zoomen verändern die gespeicherten Daten nicht. Hindernisse werden im Projekt gespeichert und bei einem Kartenbildwechsel wie die übrigen Positionen proportional angepasst; Maßstab und Lage anschließend prüfen. CSV enthält die Abtastungen, Blickannahmen und erkannte Hindernisse. Keine Aussage über Spiegel, Verglasung, Gelände, tatsächliche Aufmerksamkeit, Licht, Wetter oder nicht erfasste Hindernisse.
+
 ## 14. Fahrerperspektive
 
 Wähle ein Fahrzeug und öffne **Fahrerperspektive**. Stelle bei Bedarf Augenhöhe, Sichtfeld und Blickrichtung ein. Mit dem Zeitregler kannst du einen bestimmten Moment betrachten; **Abspielen** zeigt die Bewegung.
