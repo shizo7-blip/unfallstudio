@@ -163,8 +163,10 @@ function precisionCommit(){
 $('precisionPoint').onchange=()=>{
  if(!precisionRoute)return;precisionRoute.point=$('precisionPoint').value;const v=current(),points=getMotion().waypoints(v),p=precisionRoute.point==='append'?points.at(-1):points.find(a=>a.number===Number(precisionRoute.point));if(p){routeIndex=p.segment;seek(p.t);precisionCenter(p.p)}precisionRefresh();
 };
-let precisionTouchCommitAt=-Infinity;
-$('precisionSet').addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!precisionRoute)return;e.preventDefault();precisionTouchCommitAt=performance.now();precisionCommit()});
+let precisionTouchCommitAt=-Infinity,precisionTouchDown=null;
+$('precisionSet').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')precisionTouchDown={id:e.pointerId,x:e.clientX,y:e.clientY}});
+$('precisionSet').addEventListener('pointercancel',()=>{precisionTouchDown=null});
+$('precisionSet').addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!precisionRoute)return;const start=precisionTouchDown,r=$('precisionSet').getBoundingClientRect();precisionTouchDown=null;e.preventDefault();precisionTouchCommitAt=performance.now();if(start?.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=16&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)precisionCommit()});
 $('precisionSet').onclick=e=>{if(e.detail!==0&&performance.now()-precisionTouchCommitAt<700)return;precisionCommit()};
 $('precisionDone').onclick=leaveMap;
 $('precisionAlign').onclick=()=>{if(!precisionRoute||!current())return;const v=current();delete v.orientationMode;v.auto=true;seek(time);persist();$('precisionHint').textContent='Fahrzeugfront folgt jetzt automatisch dem Fahrweg.'};

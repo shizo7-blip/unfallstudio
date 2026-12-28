@@ -181,6 +181,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
     else{await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:5});await page.mouse.up();}
    };
    await dragAim(35,-25);assert.equal(await routeState(),before);
+   if(touch){const b=await page.locator('#precisionSet').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2,cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-75,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();assert.equal(await routeState(),before);assert.equal(await page.evaluate(()=>current().routeStarted),false);}
    const startAim=await page.evaluate(()=>({...precisionRoute.anchor}));assert.ok(startAim.x<.5&&startAim.y>.5);
    await press(page.locator('#precisionSet'));await page.waitForFunction(()=>current().routeStarted,{},{timeout:5000}).catch(async e=>{throw Error('Start confirmation: '+JSON.stringify(await page.evaluate(()=>({hint:$('precisionHint').textContent,active:[...activePointers],anchor:precisionRoute?.anchor,point:precisionRoute?.point})))+' '+e.message)});
    const start=await page.evaluate(()=>({...current().keys[0]}));assert.ok(Math.abs(start.x-startAim.x*1200)<1e-6&&Math.abs(start.y-startAim.y*800)<1e-6);
