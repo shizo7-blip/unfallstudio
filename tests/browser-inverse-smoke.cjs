@@ -6,7 +6,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'..');
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 (async()=>{
  const server=http.createServer(async(req,res)=>{
   try{const p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname==='/'
@@ -23,6 +23,9 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
    const menu=async(group,command)=>{const direct=page.locator('#classicMenu [data-menu="'+group+'"]');if(await direct.count())await direct.click();else {await page.locator('#classicMenu [data-menu="more"]').click();await page.locator('#classicMenuDropdown [data-menu="'+group+'"]').click();}await page.locator('#classicMenuDropdown [data-command="'+command+'"]').click();};
+   // Every generated alpha-isolated sprite must load and render from local assets.
+   const artwork=await page.evaluate(async()=>{const loaded=await UnfallCarArt.ready;const result=[];for(const m of UnfallCarCatalog.models){const canvas=document.createElement('canvas');canvas.width=360;canvas.height=240;const g=canvas.getContext('2d');const v={...UnfallCarCatalog.create(m.id,'#d76a46'),l:240,w:240*m.widthMm/m.lengthMm};const draw=UnfallCarArt.draw(g,v,{x:180,y:120,a:0});result.push({id:m.id,draw,visible:g.getImageData(180,120,1,1).data[3]>0,transparent:g.getImageData(2,2,1,1).data[3]===0});}return {loaded,result};});
+   assert.equal(artwork.loaded.length,5);assert.ok(artwork.loaded.every(x=>x.loaded));assert.equal(artwork.result.length,52);assert.ok(artwork.result.every(x=>x.draw&&x.visible&&x.transparent));
    // All previous menus remain reachable via the five-destination dock.
    const dock=page.locator('#classicMenu'),sheet=page.locator('#classicMenuDropdown');
    assert.equal(await dock.locator('> button').count(),5);
@@ -174,6 +177,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
    await menu('vehicle','models');await page.locator('#carModelDialog').waitFor({state:'visible'});
    await page.locator('#carModelBrand').selectOption('Volkswagen');await page.locator('#carModelBody').selectOption('Kombi');await page.locator('#carModelSearch').fill('Golf');assert.equal(await page.locator('#carModelResults button').count(),1);await page.locator('#carModelBody').selectOption('Schrägheck');await page.locator('#carModelSearch').fill('Golf VIII');
    assert.equal(await page.locator('#carModelResults button').count(),1);
+   assert.equal(await page.locator('[data-model-id="vw-golf-8"] canvas').getAttribute('data-artwork'),'photo');
    await page.locator('[data-model-id="vw-golf-8"]').click();
    await page.waitForFunction(()=>current()?.modelId==='vw-golf-8'&&previewLayout.some(p=>p.id===current().id));
    assert.deepEqual(await page.evaluate(()=>[current().lengthMeters,current().widthMeters]),[4.284,1.789]);

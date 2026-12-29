@@ -144,7 +144,7 @@ function axleGeometry(m){
  const front=m.frontOverhangMm==null?ratio/2+bias:.5-m.frontOverhangMm/m.lengthMm;
  return {front,rear:front-ratio,measuredOffset:m.frontOverhangMm!=null};
 }
-function draw(g,v,p){const m=byId(v.modelId);if(!m)return false;const [rear,nose,back,roofBack,roofFront,screen,cabin,sweep]=m.profile;
+function draw(g,v,p){const m=byId(v.modelId);if(!m)return false;if(typeof UnfallCarArt!=='undefined'&&UnfallCarArt.draw(g,v,p))return true;const [rear,nose,back,roofBack,roofFront,screen,cabin,sweep]=m.profile;
 const axles=axleGeometry(m),art=m.art;
 g.save();try{g.translate(p.x,p.y);g.rotate(p.a*Math.PI/180);g.scale(v.l,v.w);
 const poly=(points,fill,stroke)=>{g.beginPath();for(let i=0;i<points.length;i++){const [x,y]=points[i];i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.009;g.stroke()}};
