@@ -136,8 +136,8 @@ function seek(t){playing=false;$('play').textContent='▶ Abspielen';time=clamp(
 function placeNewVehicle(v){
  UnfallScale.applyVehicles({...state,vehicles:[v]});
  const px=state.w/Math.max(1,c.getBoundingClientRect().width),radius=Math.hypot(v.l,v.w)/2,cx=state.w/2,cy=state.h/2,others=state.vehicles.map(o=>({p:pose(o,time),radius:Math.hypot(o.l,o.w)/2}));
- const fitsPhysical=(x,y)=>x>=0&&y>=0&&x<=state.w&&y<=state.h&&others.every(o=>Math.hypot(x-o.p.x,y-o.p.y)>=radius+o.radius+4);const fits=(x,y)=>fitsPhysical(x,y)&&others.every(o=>Math.hypot(x-o.p.x,y-o.p.y)>=Math.min(52*px,Math.min(state.w,state.h)*.4));
- let point={x:cx,y:cy};if(!fits(cx,cy)){const preferred=Math.max(12,radius*2+8,Math.min(52*px,Math.min(state.w,state.h)*.4));const basic=Math.max(12,radius*2+8);
+ const fitsPhysical=(x,y)=>x>=0&&y>=0&&x<=state.w&&y<=state.h&&others.every(o=>Math.hypot(x-o.p.x,y-o.p.y)>=radius+o.radius+4);const fits=(x,y)=>fitsPhysical(x,y)&&others.every(o=>Math.hypot(x-o.p.x,y-o.p.y)>=Math.min((v.modelId?74:52)*px,Math.min(state.w,state.h)*.4));
+ let point={x:cx,y:cy};if(!fits(cx,cy)){const preferred=Math.max(12,radius*2+8,Math.min((v.modelId?74:52)*px,Math.min(state.w,state.h)*.4));const basic=Math.max(12,radius*2+8);
   search:for(const [step,accept] of [[preferred,fits],[basic,fitsPhysical]])for(let ring=1;ring<=12;ring++)for(let i=0;i<16;i++){const a=i*Math.PI/8,x=cx+Math.cos(a)*ring*step,y=cy+Math.sin(a)*ring*step;if(accept(x,y)){point={x,y};break search;}}
  }
  Object.assign(v.keys[0],point);return v;

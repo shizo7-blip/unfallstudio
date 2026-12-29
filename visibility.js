@@ -8,7 +8,7 @@ function footprint(g,v,p,scene,width){const k=scene.w/Math.max(1,width);g.save()
 // Draw the same vehicle at its exact projected center, at a readable minimum size.
  // No displaced markers or leaders: an overlap must remain an overlap.
 function previewLayout(scene,model,t,rect,viewport){const kx=rect.width/scene.w,ky=rect.height/scene.h;if(!(kx>0&&ky>0&&viewport.width>0&&viewport.height>0))return [];const entries=[];for(const v of scene.vehicles){const p=model.pose(v,t);const x=rect.x+p.x*kx,y=rect.y+p.y*ky,l=v.l*kx,w=v.w*ky;if(![x,y,l,w,p.a].every(Number.isFinite)||l<=0||w<=0||p.x<0||p.x>scene.w||p.y<0||p.y>scene.h)continue;
- const factor=Math.max(1,Math.min(Math.max(44/l,18/w),84/Math.max(l,w)));const enlarged=factor>1.001,displayL=l*factor,displayW=w*factor,r=Math.hypot(displayL,displayW)/2;
+ const photo=!!v.modelId,minimumLength=photo?64:44,minimumWidth=photo?24:18,cap=photo?112:84;const factor=Math.max(1,Math.min(Math.max(minimumLength/l,minimumWidth/w),cap/Math.max(l,w)));const enlarged=factor>1.001,displayL=l*factor,displayW=w*factor,r=Math.hypot(displayL,displayW)/2;
  if(x+r<0||x-r>viewport.width||y+r<0||y-r>viewport.height)continue;
  // Include every visible model; the high-DPI canvas keeps zoomed graphics sharp.
  entries.push({id:v.id,vehicle:v,pose:p,x,y,l:displayL,w:displayW,anchorX:x,anchorY:y,enlarged});}return entries;}

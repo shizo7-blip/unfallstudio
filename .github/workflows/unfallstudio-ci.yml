@@ -23,7 +23,7 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Check mirrored app assets
         run: |
-          for file in car-catalog.js car-catalog-ui.js visibility.js visibility-ui.js playback-ui.js index.html symbol-workspace.js symbol-workspace.css scale-scan.js scale-scan-ui.js buildings.js lane-network.js lane-network-ui.js photos-ui.js road-focus.js road-focus-ui.js road-follow-ui.js style.css physics-lab.js inverse-crash.js app.js classic-menu.js classic-menu.css vehicle-images.js traffic.js traffic-ui.js photos.js driver.js vehicle-models.js mobile.js point-ui.js viewport.js collisions.js side-impact.js crash-scene.js crash-scene-render.js crash-scene-ui.js crash-scene.css; do
+          for file in car-art.js car-art/A.webp car-art/B.webp car-art/C.webp car-art/D.webp car-art/E.webp car-art/manifest.json car-catalog.js car-catalog-ui.js visibility.js visibility-ui.js playback-ui.js index.html symbol-workspace.js symbol-workspace.css scale-scan.js scale-scan-ui.js buildings.js lane-network.js lane-network-ui.js photos-ui.js road-focus.js road-focus-ui.js road-follow-ui.js style.css physics-lab.js inverse-crash.js app.js classic-menu.js classic-menu.css vehicle-images.js traffic.js traffic-ui.js photos.js driver.js vehicle-models.js mobile.js point-ui.js viewport.js collisions.js side-impact.js crash-scene.js crash-scene-render.js crash-scene-ui.js crash-scene.css; do
             cmp "$file" "fdroid/app/src/main/assets/www/$file"
           done
       - name: Browser smoke tests (desktop and mobile)
